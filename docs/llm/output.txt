@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-09T19:23:15-05:00
+  Generated at   : 2026-12-09T19:26:27-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,10 +17,10 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyImapDownloader
   Branch         : main
-  Commit (full)  : 11a908b6fe0aaee74f35d19f2fffa22b3a8e86eb
-  Commit (short) : 11a908b
-  Commit date    : 2026-11-26 06:15:54 -0500
-  Commit message : run scripts
+  Commit (full)  : 4cc4553f5c044210da980e81d044d1a4c9a97360
+  Commit (short) : 4cc4553
+  Commit date    : 2026-12-09 19:26:09 -0500
+  Commit message : update nuget packages
   Remote origin  : git@github.com:kusl/MyImapDownloader.git
   Files included : 98
   Excluded path  : docs/llm/
@@ -1378,15 +1378,15 @@ $RECYCLE.BIN/
   File name:             Directory.Packages.props
   Relative path:         Directory.Packages.props
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/Directory.Packages.props
-  Size:                  1.0 KiB (1069 bytes)
-  Last modified:         2026-11-26 06:15:04.906014231 -0500
+  Size:                  1.0 KiB (1068 bytes)
+  Last modified:         2026-12-09 19:25:55.228704530 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
   Inode:                 75501385
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               144c8ae4c9a965530e00d3f3b767715d767f8b6ad2069cdc60054c7539709f42
-  Last git commit:       761ec7f 2026-11-26 06:15:18 -0500 update tunit
+  SHA-256:               8a607e56d3a6a5425fa44d14a504dbe04d9b772589b52a7779bdaf2f55bdf5b4
+  Last git commit:       4cc4553 2026-12-09 19:26:09 -0500 update nuget packages
 
 --- CONTENT ---
 <Project>
@@ -1396,19 +1396,19 @@ $RECYCLE.BIN/
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
 
-    <PackageVersion Include="MailKit" Version="5.0.0" />
-    <PackageVersion Include="MimeKit.Core" Version="5.0.0" />
+    <PackageVersion Include="MailKit" Version="5.1.0" />
+    <PackageVersion Include="MimeKit.Core" Version="5.1.0" />
     <PackageVersion Include="OpenTelemetry" Version="1.21.0" />
     <PackageVersion Include="Polly.Core" Version="8.9.1" />
-    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
 
-    <PackageVersion Include="TUnit" Version="1.87.12" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
   </ItemGroup>
 </Project>
 
@@ -10941,9 +10941,9 @@ echo "**************************************************"
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 98
-  Total size     : 297.3 KiB (304407 bytes)
+  Total size     : 297.3 KiB (304406 bytes)
   Output file    : /home/kushal/src/dotnet/MyImapDownloader/docs/llm/dump.txt
-  Completed at   : 2026-12-09T19:23:18-05:00
+  Completed at   : 2026-12-09T19:26:30-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
