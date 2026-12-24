@@ -1,31 +1,31 @@
-kushal@fedora:~/src/dotnet/MyImapDownloader$ cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
+kushal@fedora:~/src/dotnet/TermRacer$ cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
 
-real	0m10.630s
-user	0m11.023s
-sys	0m0.779s
+real	0m6.667s
+user	0m10.998s
+sys	0m0.715s
 
-real	0m3.100s
-user	0m1.546s
-sys	0m1.800s
-Restore complete (0.1s)
-  MyImapDownloader.Core net11.0 succeeded (0.7s) → MyImapDownloader.Core/bin/Debug/net11.0/MyImapDownloader.Core.dll
-  MyImapDownloader net11.0 succeeded (0.5s) → MyImapDownloader/bin/Debug/net11.0/MyImapDownloader.dll
-  MyImapDownloader.Core.Tests net11.0 succeeded (0.6s) → MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll
-  MyEmailSearch net11.0 succeeded (0.6s) → MyEmailSearch/bin/Debug/net11.0/MyEmailSearch.dll
-  MyImapDownloader.Tests net11.0 succeeded (0.6s) → MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll
-  MyEmailSearch.Tests net11.0 succeeded (0.6s) → MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll
+real	0m3.296s
+user	0m1.512s
+sys	0m2.040s
+Restore complete (0.2s)
+  MyImapDownloader.Core net11.0 succeeded (1.8s) → MyImapDownloader.Core/bin/Debug/net11.0/MyImapDownloader.Core.dll
+  MyImapDownloader net11.0 succeeded (0.8s) → MyImapDownloader/bin/Debug/net11.0/MyImapDownloader.dll
+  MyImapDownloader.Core.Tests net11.0 succeeded (0.8s) → MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll
+  MyEmailSearch net11.0 succeeded (0.9s) → MyEmailSearch/bin/Debug/net11.0/MyEmailSearch.dll
+  MyImapDownloader.Tests net11.0 succeeded (0.8s) → MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll
+  MyEmailSearch.Tests net11.0 succeeded (0.8s) → MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll
 
-Build succeeded in 2.0s
+Build succeeded in 3.8s
 
-real	0m2.122s
-user	0m0.332s
-sys	0m0.043s
-Running tests from MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64)
+real	0m3.950s
+user	0m0.402s
+sys	0m0.046s
 Running tests from MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64)
+Running tests from MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64)
 Running tests from MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64)
-MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓88/x0/↓0] (660ms)
-MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓72/x0/↓0] (658ms)
-MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓26/x0/↓0] (660ms)
+MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓72/x0/↓0] (825ms)
+MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓26/x0/↓0] (858ms)
+MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓88/x0/↓0] (886ms)
 
   In process file artifacts produced:
     - TestResults/MyImapDownloader.Core.Tests-linux-net11.0-report.html
@@ -33,22 +33,22 @@ MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (n
     - TestResults/MyEmailSearch.Tests-linux-net11.0-report.html
 
 Test run summary: Passed!
-  MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓88/x0/↓0] (660ms)
-  MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓26/x0/↓0] (660ms)
-  MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓72/x0/↓0] (658ms)
+  MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓88/x0/↓0] (886ms)
+  MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓26/x0/↓0] (858ms)
+  MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓72/x0/↓0] (825ms)
 
   total: 186
   failed: 0
   succeeded: 186
   skipped: 0
-  duration: 902ms
+  duration: 1s 185ms
 
-real	0m1.754s
-user	0m5.336s
-sys	0m0.840s
-Restore complete (0.1s)
+real	0m2.199s
+user	0m5.977s
+sys	0m0.903s
+Restore complete (0.2s)
 
-Build succeeded in 0.1s
+Build succeeded in 0.2s
 Project 'MyImapDownloader.Core.Tests' has the following package references
    [net11.0]: 
    Top-level Package      Requested   Resolved
@@ -88,9 +88,9 @@ Project 'MyImapDownloader' has the following package references
    > System.CommandLine                                           3.0.1       3.0.1   
 
 
-real	0m1.381s
-user	0m1.075s
-sys	0m0.324s
+real	0m1.616s
+user	0m1.372s
+sys	0m0.386s
 Restore complete (0.1s)
 
 Build succeeded in 0.1s
@@ -98,14 +98,38 @@ Build succeeded in 0.1s
 The following sources were used:
    https://api.nuget.org/v3/index.json
 
-The given project `MyImapDownloader.Core.Tests` has no updates given the current sources.
-The given project `MyImapDownloader.Core` has no updates given the current sources.
-The given project `MyEmailSearch.Tests` has no updates given the current sources.
-The given project `MyEmailSearch` has no updates given the current sources.
-The given project `MyImapDownloader.Tests` has no updates given the current sources.
-The given project `MyImapDownloader` has no updates given the current sources.
+Project `MyImapDownloader.Core.Tests` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest 
+   > TUnit                1.90.6      1.90.6     1.95.10
 
-real	0m2.012s
-user	0m1.790s
-sys	0m0.343s
+Project `MyImapDownloader.Core` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest
+   > OpenTelemetry        1.21.0      1.21.0     1.22.0
+
+Project `MyEmailSearch.Tests` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest 
+   > TUnit                1.90.6      1.90.6     1.95.10
+
+Project `MyEmailSearch` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest
+   > MimeKit.Core         5.1.0       5.1.0      5.2.0 
+
+Project `MyImapDownloader.Tests` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest 
+   > TUnit                1.90.6      1.90.6     1.95.10
+
+Project `MyImapDownloader` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest
+   > MailKit              5.1.0       5.1.0      5.2.0 
+
+
+real	0m4.300s
+user	0m2.760s
+sys	0m0.423s
 kushal@fedora:~/src/dotnet/MyImapDownloader$ 
