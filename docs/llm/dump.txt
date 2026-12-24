@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-24T08:39:06-05:00
+  Generated at   : 2026-12-24T08:40:23-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,10 +17,10 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyImapDownloader
   Branch         : main
-  Commit (full)  : dd6bca90f724e123a2f62e14ba7cb2a1d02d6431
-  Commit (short) : dd6bca9
-  Commit date    : 2026-12-09 19:26:58 -0500
-  Commit message : run scripts
+  Commit (full)  : 81c91ee0c7749148303c03028b6700d28557f6e5
+  Commit (short) : 81c91ee
+  Commit date    : 2026-12-24 08:40:19 -0500
+  Commit message : update nuget packages
   Remote origin  : git@github.com:kusl/MyImapDownloader.git
   Files included : 98
   Excluded path  : docs/llm/
@@ -1378,15 +1378,15 @@ $RECYCLE.BIN/
   File name:             Directory.Packages.props
   Relative path:         Directory.Packages.props
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/Directory.Packages.props
-  Size:                  1.0 KiB (1068 bytes)
-  Last modified:         2026-12-09 19:25:55.228704530 -0500
+  Size:                  1.0 KiB (1069 bytes)
+  Last modified:         2026-12-24 08:40:04.455593781 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
   Inode:                 75501385
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               8a607e56d3a6a5425fa44d14a504dbe04d9b772589b52a7779bdaf2f55bdf5b4
-  Last git commit:       4cc4553 2026-12-09 19:26:09 -0500 update nuget packages
+  SHA-256:               cfe8112e50752f2b195286fe1c12f70f564970d2f318cdb52a961e4fd73fad42
+  Last git commit:       81c91ee 2026-12-24 08:40:19 -0500 update nuget packages
 
 --- CONTENT ---
 <Project>
@@ -1402,13 +1402,13 @@ $RECYCLE.BIN/
     <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
 
-    <PackageVersion Include="MailKit" Version="5.1.0" />
+    <PackageVersion Include="MailKit" Version="5.2.0" />
     <PackageVersion Include="MimeKit.Core" Version="5.1.0" />
-    <PackageVersion Include="OpenTelemetry" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry" Version="1.22.0" />
     <PackageVersion Include="Polly.Core" Version="8.9.1" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
 
-    <PackageVersion Include="TUnit" Version="1.90.6" />
+    <PackageVersion Include="TUnit" Version="1.95.10" />
   </ItemGroup>
 </Project>
 
@@ -10941,9 +10941,9 @@ echo "**************************************************"
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 98
-  Total size     : 297.3 KiB (304406 bytes)
+  Total size     : 297.3 KiB (304407 bytes)
   Output file    : /home/kushal/src/dotnet/MyImapDownloader/docs/llm/dump.txt
-  Completed at   : 2026-12-24T08:39:10-05:00
+  Completed at   : 2026-12-24T08:40:26-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################

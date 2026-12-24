@@ -132,4 +132,74 @@ Project `MyImapDownloader` has the following updates to its packages
 real	0m4.300s
 user	0m2.760s
 sys	0m0.423s
+kushal@fedora:~/src/dotnet/MyImapDownloader$ cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
+Unhandled exception: System.Exception: Restore operation failed.
+   at Microsoft.CodeAnalysis.Tools.CodeFormatter.OpenMSBuildWorkspaceAsync(String solutionOrProjectPath, WorkspaceType workspaceType, Boolean noRestore, Boolean requiresSemantics, String binaryLogPath, Boolean logWorkspaceWarnings, ILogger logger, String targetFramework, CancellationToken cancellationToken)
+   at Microsoft.CodeAnalysis.Tools.CodeFormatter.FormatWorkspaceAsync(FormatOptions formatOptions, ILogger logger, CancellationToken cancellationToken)
+   at Microsoft.CodeAnalysis.Tools.FormatCommandCommon.FormatAsync(FormatOptions formatOptions, ILogger`1 logger, CancellationToken cancellationToken)
+   at Microsoft.CodeAnalysis.Tools.Commands.RootFormatCommand.FormatCommandDefaultHandler.InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken)
+   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken)
+
+real	0m1.594s
+user	0m0.254s
+sys	0m0.082s
+
+real	0m3.270s
+user	0m1.577s
+sys	0m1.973s
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/MyImapDownloader.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader -> MimeKit.Core (>= 5.1.0)
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/MyImapDownloader.Tests.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader.Tests -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader.Tests -> MimeKit.Core (>= 5.1.0)
+
+Restore failed with 2 error(s) in 0.2s
+
+real	0m0.321s
+user	0m0.121s
+sys	0m0.035s
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/MyImapDownloader.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader -> MimeKit.Core (>= 5.1.0)
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/MyImapDownloader.Tests.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader.Tests -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader.Tests -> MimeKit.Core (>= 5.1.0)
+Build failed with exit code: 1.
+
+real	0m0.315s
+user	0m0.138s
+sys	0m0.042s
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/MyImapDownloader.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader -> MimeKit.Core (>= 5.1.0)
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/MyImapDownloader.Tests.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader.Tests -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader.Tests -> MimeKit.Core (>= 5.1.0)
+
+Restore failed with 2 error(s) in 0.2s
+
+real	0m0.293s
+user	0m0.111s
+sys	0m0.031s
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/MyImapDownloader.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader -> MimeKit.Core (>= 5.1.0)
+    /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/MyImapDownloader.Tests.csproj : error NU1109: 
+      Detected package downgrade: MimeKit.Core from 5.2.0 to centrally defined 5.1.0. Update the centrally managed package version to a higher version. 
+       MyImapDownloader.Tests -> MailKit 5.2.0 -> MimeKit.Core (>= 5.2.0) 
+       MyImapDownloader.Tests -> MimeKit.Core (>= 5.1.0)
+
+Restore failed with 2 error(s) in 0.2s
+
+real	0m0.300s
+user	0m0.101s
+sys	0m0.038s
 kushal@fedora:~/src/dotnet/MyImapDownloader$ 
