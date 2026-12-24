@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-24T08:41:24-05:00
+  Generated at   : 2026-12-24T10:41:25-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,12 +17,12 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyImapDownloader
   Branch         : main
-  Commit (full)  : f31903484062da98d9563d18b08cd72ccf901e97
-  Commit (short) : f319034
-  Commit date    : 2026-12-24 08:41:15 -0500
-  Commit message : update nuget packages
+  Commit (full)  : f8b5d946ba282cf3d68c3394f1934398814e7877
+  Commit (short) : f8b5d94
+  Commit date    : 2026-12-24 10:41:14 -0500
+  Commit message : add claude response
   Remote origin  : git@github.com:kusl/MyImapDownloader.git
-  Files included : 98
+  Files included : 100
   Excluded path  : docs/llm/
   Excluded files : export.sh
 
@@ -533,10 +533,11 @@ trap - EXIT
 cat "$OUTPUT_FILE"
 
 ################################################################################
-# FILE TREE  (98 included files)
+# FILE TREE  (100 included files)
 ################################################################################
 .
 ├── .editorconfig
+├── .gitattributes
 ├── .github
 │   └── workflows
 │       └── ci.yml
@@ -575,6 +576,7 @@ cat "$OUTPUT_FILE"
 │   └── SearchCli.cs
 ├── MyEmailSearch.Tests
 │   ├── ArchiveScannerTests.cs
+│   ├── ConsoleProgressTests.cs
 │   ├── EmailParserTests.cs
 │   ├── IndexManagerTests.cs
 │   ├── MyEmailSearch.Tests.csproj
@@ -714,6 +716,27 @@ dotnet_diagnostic.IDE0005.severity = warning
 dotnet_diagnostic.IDE0001.severity = suggestion
 
 ################################################################################
+# FILE: .gitattributes
+################################################################################
+
+--- METADATA ---
+  File name:             .gitattributes
+  Relative path:         .gitattributes
+  Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/.gitattributes
+  Size:                  19 B (19 bytes)
+  Last modified:         2026-12-24 09:21:15.000000000 -0500
+  Permissions:           -rw-r--r--
+  Owner:                 kushal:kushal
+  Inode:                 122835835
+  Hard links:            1
+  MIME type:             text/plain
+  SHA-256:               d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
+
+--- CONTENT ---
+* text=auto eol=lf
+
+################################################################################
 # FILE: .github/workflows/ci.yml
 ################################################################################
 
@@ -721,15 +744,15 @@ dotnet_diagnostic.IDE0001.severity = suggestion
   File name:             ci.yml
   Relative path:         .github/workflows/ci.yml
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/.github/workflows/ci.yml
-  Size:                  2.8 KiB (2883 bytes)
-  Last modified:         2026-11-15 14:43:44.000000000 -0500
+  Size:                  3.1 KiB (3172 bytes)
+  Last modified:         2026-12-24 09:21:15.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501383
+  Inode:                 122835838
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               6b9aa78da86f4378064059539d5a571b4d3005647ed16776934719189cbee698
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               271a93920b0c4bec32cc69336eac5a41d0f0b63eec4dfaa3609f0bccc6cc829c
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 name: Build and Test
@@ -825,11 +848,16 @@ jobs:
             echo ""
             echo "Self-contained build. No .NET runtime installation is required on the target machine."
           } > release-notes.md
+
+          current="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+          newest="$(printf '%s\n' "${current#rolling-build-}" "$REL_VERSION" | sort -V | tail -n 1)"
+          if [[ "$newest" == "$REL_VERSION" ]]; then latest=true; else latest=false; fi
+
           gh release create "rolling-build-$REL_VERSION" ./*.zip \
             --title "Rolling Release: $REL_VERSION" \
             --notes-file release-notes.md \
             --target "$GITHUB_SHA" \
-            --latest
+            --latest="$latest"
 
 ################################################################################
 # FILE: .gitignore
@@ -2165,6 +2193,68 @@ public class ArchiveScannerTests
 }
 
 ################################################################################
+# FILE: MyEmailSearch.Tests/ConsoleProgressTests.cs
+################################################################################
+
+--- METADATA ---
+  File name:             ConsoleProgressTests.cs
+  Relative path:         MyEmailSearch.Tests/ConsoleProgressTests.cs
+  Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch.Tests/ConsoleProgressTests.cs
+  Size:                  1.3 KiB (1309 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
+  Permissions:           -rw-r--r--
+  Owner:                 kushal:kushal
+  Inode:                 122835840
+  Hard links:            1
+  MIME type:             text/plain
+  SHA-256:               ed06ad6e144201a7e5791c549ea2a94276451f53164916cbab9bc82b9f3e547c
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
+
+--- CONTENT ---
+using MyEmailSearch.Commands;
+using MyEmailSearch.Indexing;
+
+namespace MyEmailSearch.Tests;
+
+public class ConsoleProgressTests
+{
+    private const string FileName = "1702900000.abc123@mail.example.com.myhost.eml";
+
+    private static string Report(bool redirected)
+    {
+        var writer = new StringWriter { NewLine = "\n" };
+        var progress = new ConsoleProgress(writer, redirected);
+        for (var i = 1; i <= 3; i++)
+        {
+            progress.Report(new IndexingProgress(i, 3, "/home/someone/Documents/mail/account/INBOX/cur/" + FileName));
+        }
+
+        return writer.ToString();
+    }
+
+    [Test]
+    public async Task Redirected_WritesSparseLinesWithoutCarriageReturns()
+    {
+        var output = Report(redirected: true);
+
+        await Assert.That(output).DoesNotContain("\r");
+        await Assert.That(output).DoesNotContain("2/3");
+        await Assert.That(output).Contains("Processing: 3/3");
+        await Assert.That(output.EndsWith('\n')).IsTrue();
+    }
+
+    [Test]
+    public async Task Interactive_RewritesOneLineAndShowsTheFileName()
+    {
+        var output = Report(redirected: false);
+
+        await Assert.That(output.StartsWith('\r')).IsTrue();
+        await Assert.That(output).Contains(FileName);
+        await Assert.That(output).DoesNotContain("\n");
+    }
+}
+
+################################################################################
 # FILE: MyEmailSearch.Tests/EmailParserTests.cs
 ################################################################################
 
@@ -2676,17 +2766,18 @@ public class QueryParserTests
   File name:             ResultFormatterTests.cs
   Relative path:         MyEmailSearch.Tests/ResultFormatterTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch.Tests/ResultFormatterTests.cs
-  Size:                  4.2 KiB (4266 bytes)
-  Last modified:         2026-11-15 14:42:55.000000000 -0500
+  Size:                  4.6 KiB (4737 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501392
+  Inode:                 122835841
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               6fab8c3211731e6d04dbe76488374e044b6785947c043ff5cc777f19294e9325
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               bbc0003d06c6cb8123587368bda88c89301b689ab9838e0ecc44fe8258cd5ae5
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
+using System.Globalization;
 using System.Text.Json;
 
 using MyEmailSearch.Commands;
@@ -2787,6 +2878,20 @@ public class ResultFormatterTests
         await Assert.That(ResultFormatter.Truncate("abcdefghij", 8)).IsEqualTo("abcde...");
         await Assert.That(ResultFormatter.Truncate("abc", 8)).IsEqualTo("abc");
     }
+
+    [Test]
+    [Arguments("fi-FI")]
+    [Arguments("th-TH")]
+    public async Task Dates_DoNotDependOnTheCurrentCulture(string culture)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+
+        var csv = Format(Results(), "csv");
+        var table = Format(Results(), "table");
+
+        await Assert.That(csv).Contains("\"2023-11-14 22:13:20\"");
+        await Assert.That(table).Contains("2023-11-14 ");
+    }
 }
 
 ################################################################################
@@ -2797,15 +2902,15 @@ public class ResultFormatterTests
   File name:             SearchCliTests.cs
   Relative path:         MyEmailSearch.Tests/SearchCliTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch.Tests/SearchCliTests.cs
-  Size:                  4.4 KiB (4526 bytes)
-  Last modified:         2026-11-15 14:42:55.000000000 -0500
+  Size:                  5.4 KiB (5491 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501393
+  Inode:                 122835842
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               1a15225d9935b2c95374ab5197b7bae07f427949911f2151f86d0a78017de31e
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               8dc9658c82659646f5457a0e1dea19d50d38f62ee99b8ffe57dc20f2b522a006
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.CommandLine;
@@ -2931,6 +3036,35 @@ public class SearchCliTests : IDisposable
         await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(output).Contains("Indexed: 2");
     }
+
+    [Test]
+    [Arguments("99", 1)]
+    [Arguments("abc", 1)]
+    [Arguments("q", 0)]
+    [Arguments("", 0)]
+    public async Task Search_OpenExitCodeReflectsTheChoice(string choice, int expectedExitCode)
+    {
+        Sample.WriteEmail(Archive, "work", "INBOX", "one");
+        await RunAsync("", "index");
+
+        var (exitCode, _, _) = await RunAsync(choice + "\n", "search", "account:work", "--open");
+
+        await Assert.That(exitCode).IsEqualTo(expectedExitCode);
+        await Assert.That(_opened.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Search_OpenFailsWhenTheFileIsGone()
+    {
+        var path = Sample.WriteEmail(Archive, "work", "INBOX", "one");
+        await RunAsync("", "index");
+        File.Delete(path);
+
+        var (exitCode, _, error) = await RunAsync("1\n", "search", "account:work", "--open");
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(error).Contains("Email file not found");
+    }
 }
 
 ################################################################################
@@ -2941,20 +3075,22 @@ public class SearchCliTests : IDisposable
   File name:             SearchDatabaseTests.cs
   Relative path:         MyEmailSearch.Tests/SearchDatabaseTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch.Tests/SearchDatabaseTests.cs
-  Size:                  14.8 KiB (15141 bytes)
-  Last modified:         2026-11-15 14:43:15.000000000 -0500
+  Size:                  18.6 KiB (19006 bytes)
+  Last modified:         2026-12-24 09:17:07.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501394
+  Inode:                 122835843
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               6634d1da2d60a8badcb00d32a859ed72abc5346d9adbef65796701fcb6f22d99
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               05d5fd32cd16d598384c1081a1f5ab3c387ef49e6d49aa34048c0fb31bbb109f
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using Microsoft.Data.Sqlite;
 
 using MyEmailSearch.Data;
+
+using MyImapDownloader.Core.Storage;
 
 namespace MyEmailSearch.Tests;
 
@@ -3197,6 +3333,81 @@ public class SearchDatabaseTests : IAsyncDisposable
     }
 
     [Test]
+    public async Task Query_SenderWildcardKeepsNewestFirstOrderAndCombinesWithOtherFilters()
+    {
+        var database = await OpenAsync();
+        await database.UpsertAsync(
+        [
+            Sample.Document("/mail/1.eml", from: "a@mail.claude.ai", body: "kafka", dateSentUnix: 100),
+            Sample.Document("/mail/2.eml", from: "b@example.com", body: "kafka", dateSentUnix: 200),
+            Sample.Document("/mail/3.eml", from: "C@Claude.ai", body: "other", dateSentUnix: 300),
+            Sample.Document("/mail/4.eml", from: null, body: "kafka", dateSentUnix: 400),
+            Sample.Document("/mail/5.eml", from: "d@claude.ai", account: "home", dateSentUnix: 500)
+        ]);
+
+        var all = await database.QueryAsync(new SearchQuery { FromAddress = "*claude*" });
+        var second = await database.QueryAsync(new SearchQuery { FromAddress = "*claude*", Skip = 1, Take = 1 });
+
+        await Assert.That(string.Join(',', all.Select(email => email.FilePath)))
+            .IsEqualTo("/mail/5.eml,/mail/3.eml,/mail/1.eml");
+        await Assert.That(second.Single().FilePath).IsEqualTo("/mail/3.eml");
+        await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "*claude*", Account = "work" })).IsEqualTo(2);
+        await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "*claude*", ContentTerms = "kafka" })).IsEqualTo(1);
+        await Assert.That(await database.CountAsync(
+            new SearchQuery { FromAddress = "*claude*", DateFrom = DateTimeOffset.FromUnixTimeSeconds(250) })).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Query_SenderWildcardIsMatchedInTheCoveringIndexWithoutSorting()
+    {
+        await OpenAsync();
+        var statement = SearchSql.Select(new SearchQuery { FromAddress = "*claude*" });
+
+        List<string> plan = [];
+        await using var connection = await SqliteDatabase.OpenAsync(DatabasePath, CancellationToken.None);
+        await using var command = connection.Prepare("EXPLAIN QUERY PLAN " + statement.Text, statement.Parameters);
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            plan.Add(reader.GetString(3));
+        }
+
+        await Assert.That(string.Join('\n', plan)).Contains("COVERING INDEX idx_emails_from");
+        await Assert.That(string.Join('\n', plan)).DoesNotContain("TEMP B-TREE");
+    }
+
+    [Test]
+    public async Task Query_TreatsSqlWildcardsAsLiteralText()
+    {
+        var database = await OpenAsync();
+        await database.UpsertAsync(
+        [
+            Sample.Document("/mail/1.eml", from: "john_doe@example.com", subject: "50% off", to: "[\"first_last@example.com\"]"),
+            Sample.Document("/mail/2.eml", from: "johnXdoe@example.com", subject: "50 days off", to: "[\"firstXlast@example.com\"]")
+        ]);
+
+        await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "john_doe*" })).IsEqualTo(1);
+        await Assert.That(await database.CountAsync(new SearchQuery { Subject = "50% off" })).IsEqualTo(1);
+        await Assert.That(await database.CountAsync(new SearchQuery { ToAddress = "first_last" })).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("me+shop@example.com")]
+    [Arguments("o'neil@example.com")]
+    [Arguments("jürgen@example.com")]
+    public async Task Query_FindsRecipientsWhoseAddressIsEscapedInStorage(string address)
+    {
+        var database = await OpenAsync();
+        await database.UpsertAsync(
+        [
+            Sample.Document("/mail/1.eml", to: EmailDocument.ToJsonArray([address])),
+            Sample.Document("/mail/2.eml", to: EmailDocument.ToJsonArray(["someone@example.com"]))
+        ]);
+
+        await Assert.That(await database.CountAsync(new SearchQuery { ToAddress = address })).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Query_FiltersByRecipientSubjectAccountFolderAndDate()
     {
         var database = await OpenAsync();
@@ -3292,15 +3503,15 @@ public class SearchDatabaseTests : IAsyncDisposable
   File name:             SearchEngineTests.cs
   Relative path:         MyEmailSearch.Tests/SearchEngineTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch.Tests/SearchEngineTests.cs
-  Size:                  3.2 KiB (3243 bytes)
-  Last modified:         2026-11-15 14:42:55.000000000 -0500
+  Size:                  3.8 KiB (3863 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501395
+  Inode:                 122835844
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               2857d06ddde9f9c59b79dab80ad5aec5c8254c711e76778c6b8a302e7a341eef
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               2881c1316a56262a1d01777e6a1da9ffb85ff11e086d5cfa86580d986ff2cfa9
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using Microsoft.Extensions.Logging.Abstractions;
@@ -3386,6 +3597,23 @@ public class SearchEngineTests : IAsyncDisposable
 
         await Assert.That(results.Results[0].Snippet).IsEqualTo("preview text");
         await Assert.That(results.Results[0].MatchedTerms.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments(2, 0, 2)]
+    [Arguments(5, 0, 5)]
+    [Arguments(10, 0, 5)]
+    [Arguments(2, 4, 1)]
+    [Arguments(2, 9, 0)]
+    public async Task SearchAsync_TotalIsExactForEveryPage(int limit, int offset, int expectedOnPage)
+    {
+        var engine = await CreateAsync(
+            Enumerable.Range(1, 5).Select(i => Sample.Document($"/mail/{i}.eml", dateSentUnix: i)).ToArray());
+
+        var results = await engine.SearchAsync("account:work", limit, offset);
+
+        await Assert.That(results.Results.Count).IsEqualTo(expectedOnPage);
+        await Assert.That(results.TotalCount).IsEqualTo(5);
     }
 }
 
@@ -3474,15 +3702,15 @@ public class SearchPathsTests
   File name:             SearchSqlTests.cs
   Relative path:         MyEmailSearch.Tests/SearchSqlTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch.Tests/SearchSqlTests.cs
-  Size:                  1.9 KiB (1946 bytes)
-  Last modified:         2026-11-15 14:41:44.000000000 -0500
+  Size:                  2.3 KiB (2375 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501397
+  Inode:                 122835845
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               1ba7f4590dd814c1410f180e991226be2a2555c6959cfb277d628549854537db
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               cf785206374ed127794b569027dd5bc8d8df2ae71065467c2ff3d61bef7d1535
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using MyEmailSearch.Data;
@@ -3537,8 +3765,20 @@ public class SearchSqlTests
     {
         var statement = SearchSql.Count(new SearchQuery { Subject = "report" });
 
-        await Assert.That(statement.Text).IsEqualTo("SELECT COUNT(*) FROM emails WHERE emails.subject LIKE @subject;");
+        await Assert.That(statement.Text)
+            .IsEqualTo(@"SELECT COUNT(*) FROM emails WHERE emails.subject LIKE @subject ESCAPE '\';");
         await Assert.That(statement.Parameters.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("*a_b*", @"%a\_b%")]
+    [Arguments("100%*", @"100\%%")]
+    [Arguments(@"*back\slash", @"%back\\slash")]
+    public async Task SenderWildcard_IsOnlyTheAsterisk(string sender, string expected)
+    {
+        var statement = SearchSql.Count(new SearchQuery { FromAddress = sender });
+
+        await Assert.That(statement.Parameters[0].Value as string).IsEqualTo(expected);
     }
 }
 
@@ -3550,15 +3790,15 @@ public class SearchSqlTests
   File name:             SnippetGeneratorTests.cs
   Relative path:         MyEmailSearch.Tests/SnippetGeneratorTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch.Tests/SnippetGeneratorTests.cs
-  Size:                  1.8 KiB (1876 bytes)
-  Last modified:         2026-11-15 14:43:15.000000000 -0500
+  Size:                  2.2 KiB (2302 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501398
+  Inode:                 122835846
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               73a987d5f1c09ed90d30a06624c4ab44dd95fcb8fb357ce51ea529422d6eae43
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               afac78f10245cf75206555e6690892f57e733d320bc5c4b88149496cd1c30b13
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using MyEmailSearch.Search;
@@ -3617,6 +3857,19 @@ public class SnippetGeneratorTests
 
         await Assert.That(snippet).IsNotNull();
         await Assert.That(snippet!.StartsWith("word word")).IsTrue();
+    }
+
+    [Test]
+    [Arguments("kaf*")]
+    [Arguments("kafka *")]
+    public async Task Generate_CentersOnPrefixTerms(string terms)
+    {
+        var body = string.Join(' ', Enumerable.Repeat("filler", 60)) + " kafka outage " +
+            string.Join(' ', Enumerable.Repeat("trailer", 60));
+
+        var snippet = SnippetGenerator.Generate(body, terms) ?? "";
+
+        await Assert.That(snippet).Contains("kafka outage");
     }
 }
 
@@ -3740,15 +3993,15 @@ public static class Sample
   File name:             ConsoleProgress.cs
   Relative path:         MyEmailSearch/Commands/ConsoleProgress.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Commands/ConsoleProgress.cs
-  Size:                  759 B (759 bytes)
-  Last modified:         2026-11-15 10:08:14.000000000 -0500
+  Size:                  966 B (966 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501402
+  Inode:                 122835849
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               2ffbaad3649ec23cf4b6720f2701ebc534dfeae7d95559560fc560d1cfe145a2
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               d4655cd1f8aa963397a38318e179d154df3aa4373186b715ae48d4370fa6d1fa
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Diagnostics;
@@ -3757,22 +4010,29 @@ using MyEmailSearch.Indexing;
 
 namespace MyEmailSearch.Commands;
 
-public sealed class ConsoleProgress(TextWriter output) : IProgress<IndexingProgress>
+public sealed class ConsoleProgress(TextWriter output, bool redirected) : IProgress<IndexingProgress>
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(100);
     private const int LineWidth = 100;
 
+    private readonly TimeSpan _interval = redirected ? TimeSpan.FromSeconds(10) : TimeSpan.FromMilliseconds(100);
     private long _lastReport;
 
     public void Report(IndexingProgress value)
     {
-        if (value.Processed < value.Total && Stopwatch.GetElapsedTime(_lastReport) < Interval)
+        if (value.Processed < value.Total && Stopwatch.GetElapsedTime(_lastReport) < _interval)
         {
             return;
         }
 
         _lastReport = Stopwatch.GetTimestamp();
-        var line = $"\rProcessing: {value.Processed:N0}/{value.Total:N0} ({value.Percentage:F1}%) - {value.CurrentFile}";
+        var status = $"Processing: {value.Processed:N0}/{value.Total:N0} ({value.Percentage:F1}%)";
+        if (redirected)
+        {
+            output.WriteLine(status);
+            return;
+        }
+
+        var line = $"\r{status} - {Path.GetFileName(value.CurrentFile)}";
         output.Write(line.PadRight(LineWidth)[..LineWidth]);
     }
 }
@@ -3785,15 +4045,15 @@ public sealed class ConsoleProgress(TextWriter output) : IProgress<IndexingProgr
   File name:             IndexCommand.cs
   Relative path:         MyEmailSearch/Commands/IndexCommand.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Commands/IndexCommand.cs
-  Size:                  2.0 KiB (2031 bytes)
-  Last modified:         2026-11-15 10:08:14.000000000 -0500
+  Size:                  2.0 KiB (2059 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501403
+  Inode:                 122835850
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               5c720d65bc0aefe10226ca99b42c13a89672f2fbcbac3277835f7becdda8e547
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               8612e50d964dc44562cc82b5ca316fac8406769381e45965a4399f1360bffe0f
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.CommandLine;
@@ -3823,7 +4083,7 @@ public static class IndexCommand
             output.WriteLine();
 
             await using var context = await SearchContext.OpenAsync(settings, ct);
-            var progress = new ConsoleProgress(output);
+            var progress = new ConsoleProgress(output, Console.IsOutputRedirected);
             var result = rebuild
                 ? await context.Indexer.RebuildAsync(settings.ArchivePath, includeContent, progress, ct)
                 : await context.Indexer.IndexAsync(settings.ArchivePath, includeContent, progress, ct);
@@ -3849,15 +4109,15 @@ public static class IndexCommand
   File name:             RebuildCommand.cs
   Relative path:         MyEmailSearch/Commands/RebuildCommand.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Commands/RebuildCommand.cs
-  Size:                  1.9 KiB (1899 bytes)
-  Last modified:         2026-11-15 10:08:14.000000000 -0500
+  Size:                  1.9 KiB (1975 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501404
+  Inode:                 122835851
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               502b93b6268fd20b9babbe2d98b0f3aa9493911d0e5360ca9ef82e520019e400
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               5ec2f0f3baffb0b75a9fd816f0b2c4b731e1af58e23147caf83db14e44967aa9
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.CommandLine;
@@ -3895,7 +4155,10 @@ public static class RebuildCommand
 
             await using var context = await SearchContext.OpenAsync(settings, ct);
             var result = await context.Indexer.RebuildAsync(
-                settings.ArchivePath, parseResult.GetValue(content), new ConsoleProgress(output), ct);
+                settings.ArchivePath,
+                parseResult.GetValue(content),
+                new ConsoleProgress(output, Console.IsOutputRedirected),
+                ct);
 
             output.WriteLine();
             output.WriteLine();
@@ -3917,17 +4180,18 @@ public static class RebuildCommand
   File name:             ResultFormatter.cs
   Relative path:         MyEmailSearch/Commands/ResultFormatter.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Commands/ResultFormatter.cs
-  Size:                  2.7 KiB (2771 bytes)
-  Last modified:         2026-11-15 10:07:18.000000000 -0500
+  Size:                  2.9 KiB (2945 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501405
+  Inode:                 122835852
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               06eb0f1b49354d7438ee29ea3ab6cda1d4700ca2645c74359945a038e77d72a1
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               dc22b6832ebc6c4cebcff4f8ef4f22b28fd944865156051cb0d26ee1037c2e6f
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
+using System.Globalization;
 using System.Text.Json;
 
 using MyEmailSearch.Data;
@@ -3957,6 +4221,9 @@ public static class ResultFormatter
     public static string Truncate(string value, int maxLength) =>
         value.Length <= maxLength ? value : value[..(maxLength - 3)] + "...";
 
+    public static string FormatDay(DateTimeOffset? date) =>
+        date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "Unknown";
+
     private static void WriteTable(TextWriter output, SearchResultSet results)
     {
         if (results.TotalCount == 0)
@@ -3972,7 +4239,7 @@ public static class ResultFormatter
 
         foreach (var result in results.Results)
         {
-            var date = result.Email.DateSent?.ToString("yyyy-MM-dd") ?? "Unknown";
+            var date = FormatDay(result.Email.DateSent);
             var from = Truncate(result.Email.FromAddress ?? "Unknown", 28);
             var subject = Truncate(result.Email.Subject ?? "(no subject)", 48);
             output.WriteLine($"{date,-12} {from,-30} {subject,-50}");
@@ -3997,7 +4264,7 @@ public static class ResultFormatter
                 Quote(email.MessageId),
                 Quote(email.FromAddress),
                 Quote(email.Subject),
-                Quote(email.DateSent?.ToString("yyyy-MM-dd HH:mm:ss")),
+                Quote(email.DateSent?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)),
                 Quote(email.Folder),
                 Quote(email.Account),
                 Quote(email.FilePath)));
@@ -4015,15 +4282,15 @@ public static class ResultFormatter
   File name:             SearchCommand.cs
   Relative path:         MyEmailSearch/Commands/SearchCommand.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Commands/SearchCommand.cs
-  Size:                  5.0 KiB (5075 bytes)
-  Last modified:         2026-11-15 10:08:37.000000000 -0500
+  Size:                  4.9 KiB (5061 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501406
+  Inode:                 122835853
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               8b65055a66cbf706322f1b36da5cd5a7ace1e52d831cb4af45bf30ebd6c36e04
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               9729e3e16e4d9e7345e284aeb99831a4489b514f64aa625376a121a2297e7523
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.CommandLine;
@@ -4088,12 +4355,10 @@ public static class SearchCommand
             {
                 if (parseResult.GetValue(interactive) && results.Results.Count > 0)
                 {
-                    Choose(results, input, output, error, open);
+                    return Choose(results, input, output, error, open);
                 }
-                else
-                {
-                    ResultFormatter.Write(output, results, parseResult.GetRequiredValue(format));
-                }
+
+                ResultFormatter.Write(output, results, parseResult.GetRequiredValue(format));
             }
             catch (IOException exception) when (settings.Verbose)
             {
@@ -4114,7 +4379,7 @@ public static class SearchCommand
         using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
 
-    private static void Choose(
+    private static int Choose(
         SearchResultSet results,
         TextReader input,
         TextWriter output,
@@ -4129,7 +4394,7 @@ public static class SearchCommand
         for (var i = 0; i < shown; i++)
         {
             var email = results.Results[i].Email;
-            var date = email.DateSent?.ToString("yyyy-MM-dd") ?? "Unknown";
+            var date = ResultFormatter.FormatDay(email.DateSent);
             var from = ResultFormatter.Truncate(email.FromAddress ?? "Unknown", 25);
             var subject = ResultFormatter.Truncate(email.Subject ?? "(no subject)", 45);
             output.WriteLine($"[{i + 1,2}] {date}  {from,-25}  {subject}");
@@ -4147,30 +4412,32 @@ public static class SearchCommand
         if (string.IsNullOrEmpty(answer) || answer.Equals("q", StringComparison.OrdinalIgnoreCase))
         {
             output.WriteLine("Cancelled.");
-            return;
+            return 0;
         }
 
         if (!int.TryParse(answer, out var selection) || selection < 1 || selection > shown)
         {
             error.WriteLine($"Invalid selection. Please enter a number between 1 and {shown}.");
-            return;
+            return 1;
         }
 
         var path = results.Results[selection - 1].Email.FilePath;
         if (!File.Exists(path))
         {
             error.WriteLine($"Error: Email file not found: {path}");
-            return;
+            return 1;
         }
 
         output.WriteLine($"Opening: {path}");
         try
         {
             open(path);
+            return 0;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             error.WriteLine($"Error opening file: {exception.Message}");
+            return 1;
         }
     }
 }
@@ -4296,15 +4563,15 @@ public sealed class SearchContext : IAsyncDisposable
   File name:             StatusCommand.cs
   Relative path:         MyEmailSearch/Commands/StatusCommand.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Commands/StatusCommand.cs
-  Size:                  2.6 KiB (2624 bytes)
-  Last modified:         2026-11-15 10:08:14.000000000 -0500
+  Size:                  2.6 KiB (2654 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501408
+  Inode:                 122835854
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               8dea23a77606aba0a53d06d224348c773527a46f49573afaf3d6bcd8ff75202f
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               3cb521787f996b8fd73a8e91ee51b452aa443457ceb48f8e816c890a06256832
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.CommandLine;
@@ -4378,7 +4645,7 @@ public static class StatusCommand
 
     private static string FormatTimestamp(string? unixSeconds) =>
         long.TryParse(unixSeconds, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seconds)
-            ? DateTimeOffset.FromUnixTimeSeconds(seconds).ToString("yyyy-MM-dd HH:mm:ss")
+            ? DateTimeOffset.FromUnixTimeSeconds(seconds).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
             : "Never";
 }
 
@@ -4447,15 +4714,15 @@ public static class SearchPaths
   File name:             EmailDocument.cs
   Relative path:         MyEmailSearch/Data/EmailDocument.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Data/EmailDocument.cs
-  Size:                  2.1 KiB (2176 bytes)
-  Last modified:         2026-10-02 18:15:31.144102706 -0400
+  Size:                  2.2 KiB (2263 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 10082534
+  Inode:                 122835856
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               45d5e0e944c769461963a891709b64efbcb64f5407914045b357243485599817
-  Last git commit:       af48307 2026-10-02 18:16:02 -0400 run script
+  SHA-256:               be8e04844038703b9a12527745fa1e5f74febab5cccea24b8d7e52c2d361fcec
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Text.Json;
@@ -4515,6 +4782,8 @@ public sealed class EmailDocument
         var list = items.OfType<string>().ToList();
         return list.Count > 0 ? JsonSerializer.Serialize(list, EmailDocumentJsonContext.Default.ListString) : "";
     }
+
+    public static string ToJsonFragment(string value) => ToJsonArray([value])[2..^2];
 }
 
 ################################################################################
@@ -4941,15 +5210,15 @@ public sealed record SearchResultSet
   File name:             SearchSql.cs
   Relative path:         MyEmailSearch/Data/SearchSql.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Data/SearchSql.cs
-  Size:                  4.2 KiB (4267 bytes)
-  Last modified:         2026-11-15 10:04:34.000000000 -0500
+  Size:                  4.5 KiB (4558 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501414
+  Inode:                 122835857
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               052307349acb9cf06538ca15d476ca0307fb40ede526bb7c0cce29af3767699c
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               54893e89b933d7357c17bd4e2dad3a93a6738f7a3f6f57111292e73f08f51104
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 namespace MyEmailSearch.Data;
@@ -5026,8 +5295,9 @@ public static class SearchSql
         {
             if (query.FromAddress.Contains('*'))
             {
-                conditions.Add("emails.from_address LIKE @fromAddress");
-                parameters.Add(("@fromAddress", query.FromAddress.Replace('*', '%')));
+                conditions.Add(
+                    @"+emails.id IN (SELECT id FROM emails WHERE from_address LIKE @fromAddress ESCAPE '\')");
+                parameters.Add(("@fromAddress", EscapeLike(query.FromAddress).Replace('*', '%')));
             }
             else
             {
@@ -5038,14 +5308,14 @@ public static class SearchSql
 
         if (!string.IsNullOrWhiteSpace(query.ToAddress))
         {
-            conditions.Add("emails.to_addresses LIKE @toAddress");
-            parameters.Add(("@toAddress", $"%{query.ToAddress}%"));
+            conditions.Add(@"emails.to_addresses LIKE @toAddress ESCAPE '\'");
+            parameters.Add(("@toAddress", $"%{EscapeLike(EmailDocument.ToJsonFragment(query.ToAddress))}%"));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Subject))
         {
-            conditions.Add("emails.subject LIKE @subject");
-            parameters.Add(("@subject", $"%{query.Subject}%"));
+            conditions.Add(@"emails.subject LIKE @subject ESCAPE '\'");
+            parameters.Add(("@subject", $"%{EscapeLike(query.Subject)}%"));
         }
 
         if (query.DateFrom is { } dateFrom)
@@ -5079,6 +5349,9 @@ public static class SearchSql
 
         return (source, parameters, match is not null);
     }
+
+    private static string EscapeLike(string value) =>
+        value.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 }
 
 ################################################################################
@@ -5517,15 +5790,15 @@ public static partial class QueryParser
   File name:             SearchEngine.cs
   Relative path:         MyEmailSearch/Search/SearchEngine.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Search/SearchEngine.cs
-  Size:                  1.8 KiB (1840 bytes)
-  Last modified:         2026-11-15 10:06:26.000000000 -0500
+  Size:                  1.9 KiB (1926 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501423
+  Inode:                 122835859
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               6aff5bcd39edab910f1fc3e4c36a60225c6d7a0a1d42a58005b9c7c81af35e6f
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               d2ff15c6c8541f84774f18d67d2fd6b725b6fd9a60fb327a0c2a70e061fb37fd
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Diagnostics;
@@ -5554,7 +5827,9 @@ public sealed class SearchEngine(SearchDatabase database, ILogger<SearchEngine> 
         logger.LogDebug("Executing search: {Query}", query);
 
         var emails = await database.QueryAsync(query, ct);
-        var totalCount = await database.CountAsync(query, ct);
+        var totalCount = query.Skip == 0 && emails.Count < query.Take
+            ? emails.Count
+            : await database.CountAsync(query, ct);
 
         IReadOnlyList<string> terms = query.ContentTerms?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
         var results = emails
@@ -5592,15 +5867,15 @@ public sealed class SearchEngine(SearchDatabase database, ILogger<SearchEngine> 
   File name:             SnippetGenerator.cs
   Relative path:         MyEmailSearch/Search/SnippetGenerator.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyEmailSearch/Search/SnippetGenerator.cs
-  Size:                  1.7 KiB (1787 bytes)
-  Last modified:         2026-11-15 10:15:13.000000000 -0500
+  Size:                  1.8 KiB (1878 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501424
+  Inode:                 122835860
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               d2b179a510345d900aa7d5f6ef4eb95308835645d69fa391ad7c2e5c2d4f9362
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               b796c3a89ff7db2677e51cab0dd8a212845db293cf17766049e3ea78b340ab16
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 namespace MyEmailSearch.Search;
@@ -5625,6 +5900,8 @@ public static class SnippetGenerator
 
         var firstMatch = searchTerms
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(term => term.TrimEnd('*'))
+            .Where(term => term.Length > 0)
             .Select(term => bodyText.IndexOf(term, StringComparison.OrdinalIgnoreCase))
             .Where(index => index >= 0)
             .DefaultIfEmpty(-1)
@@ -5772,15 +6049,15 @@ public class ActivityExtensionsTests
   File name:             JsonFileTelemetryTests.cs
   Relative path:         MyImapDownloader.Core.Tests/JsonFileTelemetryTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Core.Tests/JsonFileTelemetryTests.cs
-  Size:                  3.0 KiB (3052 bytes)
-  Last modified:         2026-11-15 10:16:56.000000000 -0500
+  Size:                  3.5 KiB (3628 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501428
+  Inode:                 122835862
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               840540581dcf18aee22a556494c4a47711a051ccf1037cc3c1815fdb3bbc4b59
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               ef054bfb3332c9002ebdb0b494f784d9d5dc3e31ca3745934f5755f0430c0b18
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Diagnostics;
@@ -5860,6 +6137,25 @@ public class JsonFileTelemetryTests : IDisposable
         await Assert.That(ReadAll("traces")).IsEqualTo("");
         await Assert.That(ReadAll("metrics")).IsEqualTo("");
         await Assert.That(ReadAll("logs")).IsEqualTo("");
+    }
+
+    [Test]
+    public async Task Start_AcceptsZeroIntervalsAndFileSize()
+    {
+        var options = new TelemetryOptions
+        {
+            FlushIntervalSeconds = 0,
+            MetricsExportIntervalSeconds = 0,
+            MaxFileSizeMB = 0
+        };
+        using var source = new ActivitySource(_sourceName);
+
+        using (JsonFileTelemetry.Start(options, _sourceName, _temp.Path))
+        {
+            using var activity = source.StartActivity("ZeroTest");
+        }
+
+        await Assert.That(ReadAll("traces")).Contains("\"OperationName\":\"ZeroTest\"");
     }
 }
 
@@ -6291,15 +6587,15 @@ public class TelemetryDirectoriesTests
   File name:             TelemetryOptionsTests.cs
   Relative path:         MyImapDownloader.Core.Tests/TelemetryOptionsTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Core.Tests/TelemetryOptionsTests.cs
-  Size:                  1.8 KiB (1838 bytes)
-  Last modified:         2026-11-15 10:16:07.000000000 -0500
+  Size:                  2.6 KiB (2617 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501434
+  Inode:                 122835863
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               4cc65297af70ca40e48cf9e99d7a9543ad4e07f960c5dacb99217b3d83975ec9
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               15dedf6a468df9779e86b8eb84629a8d04f2ada6a454f6ae8d84e25b3b5b347b
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using Microsoft.Extensions.Configuration;
@@ -6346,6 +6642,25 @@ public class TelemetryOptionsTests
         await Assert.That(options.MaxFileSizeMB).IsEqualTo(3);
         await Assert.That(options.EnableMetrics).IsFalse();
         await Assert.That(options.FlushIntervalSeconds).IsEqualTo(9);
+    }
+
+    [Test]
+    [Arguments(0, 1000, 1024L * 1024L)]
+    [Arguments(-5, 1000, 1024L * 1024L)]
+    [Arguments(7, 7000, 7L * 1024L * 1024L)]
+    [Arguments(int.MaxValue, int.MaxValue, int.MaxValue * 1024L * 1024L)]
+    public async Task DerivedLimits_StayWithinTheRangeTheExportersAccept(int value, int milliseconds, long bytes)
+    {
+        var options = new TelemetryOptions
+        {
+            FlushIntervalSeconds = value,
+            MetricsExportIntervalSeconds = value,
+            MaxFileSizeMB = value
+        };
+
+        await Assert.That(options.FlushIntervalMilliseconds).IsEqualTo(milliseconds);
+        await Assert.That(options.MetricsExportIntervalMilliseconds).IsEqualTo(milliseconds);
+        await Assert.That(options.MaxFileSizeBytes).IsEqualTo(bytes);
     }
 }
 
@@ -6407,15 +6722,15 @@ public sealed class ManualTimeProvider(DateTimeOffset now) : TimeProvider
   File name:             XdgDirectoriesTests.cs
   Relative path:         MyImapDownloader.Core.Tests/XdgDirectoriesTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Core.Tests/XdgDirectoriesTests.cs
-  Size:                  1.2 KiB (1254 bytes)
-  Last modified:         2026-11-15 10:16:07.000000000 -0500
+  Size:                  1.7 KiB (1714 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501436
+  Inode:                 122835864
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               dcc14d7ddfb19d50289e0c92447faf1d240ca557e2105a9950d333d21e853919
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               f3a323f38e8f0fa6392d1fc8513e32ab8f5b8f1d55f9d3841220baead36d0c7e
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using MyImapDownloader.Core.Paths;
@@ -6454,6 +6769,16 @@ public class XdgDirectoriesTests
 
         await Assert.That(xdg.DataHomeOverride).IsNull();
         await Assert.That(xdg.Variable("MISSING")).IsNull();
+    }
+
+    [Test]
+    public async Task RelativeBaseDirectories_AreIgnored()
+    {
+        var xdg = Create(("XDG_DATA_HOME", "data"), ("XDG_STATE_HOME", "./state"), ("OTHER", "relative"));
+
+        await Assert.That(xdg.DataHome).IsEqualTo(Path.Combine("/home/test", ".local", "share"));
+        await Assert.That(xdg.StateHome).IsEqualTo(Path.Combine("/home/test", ".local", "state"));
+        await Assert.That(xdg.Variable("OTHER")).IsEqualTo("relative");
     }
 }
 
@@ -6497,15 +6822,15 @@ public class XdgDirectoriesTests
   File name:             XdgDirectories.cs
   Relative path:         MyImapDownloader.Core/Paths/XdgDirectories.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Core/Paths/XdgDirectories.cs
-  Size:                  791 B (791 bytes)
-  Last modified:         2026-11-15 09:59:59.000000000 -0500
+  Size:                  929 B (929 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501440
+  Inode:                 122835867
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               165fffb84cfa63e7389681bd164ad0ca023ca80467a2c01d4b2854ed0edd3155
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               d1d98bb542d7ee2b3ca2953ac02e451483babde1623f42dc0ee47783b581495e
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 namespace MyImapDownloader.Core.Paths;
@@ -6518,9 +6843,9 @@ public sealed class XdgDirectories(Func<string, string?> environment, string hom
 
     public string Home => home;
 
-    public string? DataHomeOverride => Variable("XDG_DATA_HOME");
+    public string? DataHomeOverride => AbsolutePath("XDG_DATA_HOME");
 
-    public string? StateHomeOverride => Variable("XDG_STATE_HOME");
+    public string? StateHomeOverride => AbsolutePath("XDG_STATE_HOME");
 
     public string DataHome => DataHomeOverride ?? Path.Combine(home, ".local", "share");
 
@@ -6528,6 +6853,9 @@ public sealed class XdgDirectories(Func<string, string?> environment, string hom
 
     public string? Variable(string name) =>
         environment(name) is { } value && !string.IsNullOrWhiteSpace(value) ? value : null;
+
+    private string? AbsolutePath(string name) =>
+        Variable(name) is { } value && Path.IsPathRooted(value) ? value : null;
 }
 
 ################################################################################
@@ -6656,15 +6984,15 @@ public static class ActivityExtensions
   File name:             JsonFileTelemetry.cs
   Relative path:         MyImapDownloader.Core/Telemetry/JsonFileTelemetry.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Core/Telemetry/JsonFileTelemetry.cs
-  Size:                  4.1 KiB (4175 bytes)
-  Last modified:         2026-11-15 10:01:17.000000000 -0500
+  Size:                  4.1 KiB (4171 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501445
+  Inode:                 122835869
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               d303d6227a3a1fb8e6381c2591a9f1818378d8dd9806154cb6fc1392d7aaee66
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               a1af3a3ae6e2ed9ea4f0164243e09dfdc6fd6cd904d9d6f058ee2f750ad66f41
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using Microsoft.Extensions.Logging;
@@ -6693,7 +7021,7 @@ public sealed class JsonFileTelemetry : IDisposable
     private JsonFileTelemetry(TelemetryOptions options, string sourceName, string? directory, TimeProvider time)
     {
         OutputDirectory = directory;
-        _flushIntervalMilliseconds = options.FlushIntervalSeconds * 1000;
+        _flushIntervalMilliseconds = options.FlushIntervalMilliseconds;
         _resource = ResourceBuilder.CreateDefault()
             .AddService(serviceName: options.ServiceName, serviceVersion: options.ServiceVersion);
 
@@ -6722,7 +7050,7 @@ public sealed class JsonFileTelemetry : IDisposable
                 .AddMeter(RuntimeMeterName)
                 .AddReader(new PeriodicExportingMetricReader(
                     new JsonLinesMetricExporter(metricWriter),
-                    exportIntervalMilliseconds: options.MetricsExportIntervalSeconds * 1000))
+                    exportIntervalMilliseconds: options.MetricsExportIntervalMilliseconds))
                 .Build();
         }
 
@@ -7228,15 +7556,15 @@ public static class TelemetryDirectories
   File name:             TelemetryOptions.cs
   Relative path:         MyImapDownloader.Core/Telemetry/TelemetryOptions.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Core/Telemetry/TelemetryOptions.cs
-  Size:                  1014 B (1014 bytes)
-  Last modified:         2026-11-15 09:59:59.000000000 -0500
+  Size:                  1.3 KiB (1319 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501453
+  Inode:                 122835870
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               79edb08ba92cc155a9d26c2d79cb3532b2b6561d6cd0406ce98acbec77081798
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               aae72aa23109ee8ac6eb5f32c8976ffe2b2c141bced7657036bb6f9f62bbd760
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using Microsoft.Extensions.Configuration;
@@ -7256,7 +7584,11 @@ public sealed class TelemetryOptions
     public int FlushIntervalSeconds { get; set; } = 5;
     public int MetricsExportIntervalSeconds { get; set; } = 15;
 
-    public long MaxFileSizeBytes => MaxFileSizeMB * 1024L * 1024L;
+    public long MaxFileSizeBytes => Math.Max(MaxFileSizeMB, 1) * 1024L * 1024L;
+
+    public int FlushIntervalMilliseconds => ToMilliseconds(FlushIntervalSeconds);
+
+    public int MetricsExportIntervalMilliseconds => ToMilliseconds(MetricsExportIntervalSeconds);
 
     public static TelemetryOptions From(IConfiguration configuration, string serviceName, string serviceVersion)
     {
@@ -7264,6 +7596,8 @@ public sealed class TelemetryOptions
         configuration.GetSection(SectionName).Bind(options);
         return options;
     }
+
+    private static int ToMilliseconds(int seconds) => (int)Math.Clamp(seconds * 1000L, 1000L, int.MaxValue);
 }
 
 ################################################################################
@@ -7591,15 +7925,15 @@ public class ArchiveIndexTests : IDisposable
   File name:             ArchiveNamingTests.cs
   Relative path:         MyImapDownloader.Tests/ArchiveNamingTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/ArchiveNamingTests.cs
-  Size:                  3.1 KiB (3209 bytes)
-  Last modified:         2026-11-15 10:18:23.000000000 -0500
+  Size:                  3.4 KiB (3508 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501457
+  Inode:                 122835872
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               7660138d25a9a4ee7472576ca2ecb0b6787fc095451569f6bf7cc0adb04fbf13
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               e7d95dec5d487033739c481190ab28e8ac1785ef8a4071dbd835d07aa9dbc3c1
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using MyImapDownloader.Archive;
@@ -7696,6 +8030,15 @@ public class ArchiveNamingTests
         await Assert.That(await ArchiveNaming.HashFileAsync(path, CancellationToken.None))
             .IsEqualTo(ArchiveNaming.Hash("abc"));
     }
+
+    [Test]
+    [Arguments(".", "_")]
+    [Arguments("..", "__")]
+    [Arguments("../", "__")]
+    public async Task FolderDirectory_NeverNamesTheArchiveRootOrItsParent(string folder, string expected)
+    {
+        await Assert.That(ArchiveNaming.FolderDirectory(folder)).IsEqualTo(expected);
+    }
 }
 
 ################################################################################
@@ -7706,15 +8049,15 @@ public class ArchiveNamingTests
   File name:             DownloadCommandTests.cs
   Relative path:         MyImapDownloader.Tests/DownloadCommandTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/DownloadCommandTests.cs
-  Size:                  5.1 KiB (5246 bytes)
-  Last modified:         2026-11-15 14:39:26.000000000 -0500
+  Size:                  6.0 KiB (6188 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501458
+  Inode:                 122835873
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               c52a0dc20cf71a4f6e96211808158a9d90d613d804eb699c9e5d801494bbe280
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               5de4eed2c347b5e4cc5a7598e1939fecdde57eeaaa39c624c8ae82853011d386
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.CommandLine;
@@ -7858,6 +8201,33 @@ public class DownloadCommandTests
 
         await Assert.That(exitCode).IsEqualTo(7);
     }
+
+    [Test]
+    [Arguments("0")]
+    [Arguments("65536")]
+    [Arguments("abc")]
+    public async Task InvalidPort_FailsWithoutInvokingAction(string port)
+    {
+        var (exitCode, options) = await InvokeAsync(
+            0, null, "-s", "imap.example.com", "-u", "me", "-p", "pw", "--port", port);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(options).IsNull();
+    }
+
+    [Test]
+    [Arguments("2024-02-01", "2024-01-15")]
+    [Arguments("2024-01-15", "2024-01-15")]
+    [Arguments("notadate", "2024-01-15")]
+    public async Task InvalidDateWindow_FailsWithoutInvokingAction(string startDate, string endDate)
+    {
+        var (exitCode, options) = await InvokeAsync(
+            0, null,
+            "-s", "imap.example.com", "-u", "me", "-p", "pw", "--start-date", startDate, "--end-date", endDate);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(options).IsNull();
+    }
 }
 
 ################################################################################
@@ -7868,15 +8238,15 @@ public class DownloadCommandTests
   File name:             EmailArchiveTests.cs
   Relative path:         MyImapDownloader.Tests/EmailArchiveTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/EmailArchiveTests.cs
-  Size:                  9.6 KiB (9832 bytes)
-  Last modified:         2026-11-16 17:45:20.109259470 -0500
+  Size:                  10.8 KiB (11031 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501459
+  Inode:                 122835874
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               561cb1db9c36c6ac588ee8ce2da09e43f6a5bc02bdc1a2f2316c8b0008f2f67e
-  Last git commit:       2975d8b 2026-11-16 17:46:08 -0500 remove argument with gemini
+  SHA-256:               6d873a7f675e8797c4d436160ed30d597e302f64bfee67ed6ddfbd301f1764f2
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Text;
@@ -8009,6 +8379,38 @@ public class EmailArchiveTests : IDisposable
         await Assert.That(second is Duplicate).IsTrue();
         await Assert.That(Path.GetFileName(Emails().Single()))
             .IsEqualTo($"{InternalDate.ToUnixTimeSeconds()}.{hash}.testhost.eml");
+    }
+
+    [Test]
+    public async Task StoreAsync_EmptyMessageIdHeaders_AreToldApartByContent()
+    {
+        var first = Eml.Create("", body: "First");
+        var second = Eml.Create("", body: "Second");
+        await using var archive = await OpenAsync();
+
+        var stored = await StoreAsync(archive, first, messageId: null);
+        var alsoStored = await StoreAsync(archive, second, messageId: null);
+        var again = await StoreAsync(archive, first, messageId: null);
+
+        await Assert.That(stored is Stored).IsTrue();
+        await Assert.That(alsoStored is Stored).IsTrue();
+        await Assert.That(again is Duplicate).IsTrue();
+        await Assert.That(Emails().Length).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task StoreAsync_FolderNamedLikeTheParentDirectory_StaysInsideTheArchive()
+    {
+        await using var archive = await OpenAsync();
+
+        await archive.StoreAsync(
+            new MemoryStream(Eml.Create("abc@example.com")),
+            "abc@example.com",
+            InternalDate,
+            "..",
+            CancellationToken.None);
+
+        await Assert.That(Directory.GetFiles(Path.Combine(_temp.Path, "__", "cur"), "*.eml").Length).IsEqualTo(1);
     }
 
     [Test]
@@ -8215,20 +8617,21 @@ public class FolderCheckpointTrackerTests
   File name:             FolderSynchronizerTests.cs
   Relative path:         MyImapDownloader.Tests/FolderSynchronizerTests.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/FolderSynchronizerTests.cs
-  Size:                  6.4 KiB (6544 bytes)
-  Last modified:         2026-11-15 14:40:30.000000000 -0500
+  Size:                  8.2 KiB (8417 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501461
+  Inode:                 122835875
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               0e4f80c8cefb62b860a653bfb6cbcc7d7d19e59ac593a59881497fdbfe00ff1d
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               e74463f7ac9eb8f56d162c5c30bcee90435d345bae62b592c553ce818d5cbdcc
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using Microsoft.Extensions.Logging.Abstractions;
 
 using MyImapDownloader.Archive;
+using MyImapDownloader.Imap;
 using MyImapDownloader.Sync;
 
 namespace MyImapDownloader.Tests;
@@ -8401,6 +8804,50 @@ public class FolderSynchronizerTests : IAsyncDisposable
         await Assert.That(ArchivedCount()).IsEqualTo(2);
         await Assert.That(await CursorAsync()).IsEqualTo(1L);
     }
+
+    [Test]
+    public async Task SyncAsync_MissingEnvelopeHoldsCursorAndIsRetriedNextRun()
+    {
+        _inbox.Add(1, "one@example.com").Add(2, "two@example.com").Add(3, "three@example.com");
+        _inbox.MissingEnvelopes.Add(2);
+        var synchronizer = await CreateAsync();
+
+        await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+        var heldCursor = await CursorAsync();
+        var archivedAfterFirstRun = ArchivedCount();
+
+        _inbox.MissingEnvelopes.Clear();
+        await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+
+        await Assert.That(heldCursor).IsEqualTo(1L);
+        await Assert.That(archivedAfterFirstRun).IsEqualTo(2);
+        await Assert.That(ArchivedCount()).IsEqualTo(3);
+        await Assert.That(await CursorAsync()).IsEqualTo(3L);
+    }
+
+    [Test]
+    public async Task SyncAsync_UnsolicitedEnvelopesNeverMoveCursorPastUnprocessedMessages()
+    {
+        for (uint uid = 1; uid <= 100; uid++)
+        {
+            _inbox.Add(uid, $"message{uid}@example.com");
+        }
+
+        _inbox.UnsolicitedEnvelopes.Add(new RemoteMessage(0, null, null, null));
+        _inbox.UnsolicitedEnvelopes.Add(new RemoteMessage(99, null, null, null));
+        _inbox.ReadFailures[51] = new IOException("Connection reset");
+        var synchronizer = await CreateAsync();
+
+        var act = async () => await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+        await Assert.ThrowsAsync<IOException>(act);
+        var cursorAfterLostConnection = await CursorAsync();
+
+        await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+
+        await Assert.That(cursorAfterLostConnection).IsEqualTo(50L);
+        await Assert.That(ArchivedCount()).IsEqualTo(100);
+        await Assert.That(await CursorAsync()).IsEqualTo(100L);
+    }
 }
 
 ################################################################################
@@ -8556,21 +9003,20 @@ public class MailboxSynchronizerTests : IAsyncDisposable
   File name:             MyImapDownloader.Tests.csproj
   Relative path:         MyImapDownloader.Tests/MyImapDownloader.Tests.csproj
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/MyImapDownloader.Tests.csproj
-  Size:                  334 B (334 bytes)
-  Last modified:         2026-11-15 15:23:09.371000000 -0500
+  Size:                  295 B (295 bytes)
+  Last modified:         2026-12-24 09:21:15.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501463
+  Inode:                 122835876
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               4f6fe4e57e6e1f30188ada699556ebc6ad14041021bfe1dd8955fcf9365fd5fa
-  Last git commit:       6b54a5d 2026-11-15 15:24:37 -0500 use environment.newline
+  SHA-256:               5741cc5b0337c8a64b1faca2f67f4ece402bea28437976e6ca9c1c4db5e93ea4
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <LangVersion>preview</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -8590,15 +9036,15 @@ public class MailboxSynchronizerTests : IAsyncDisposable
   File name:             TestSupport.cs
   Relative path:         MyImapDownloader.Tests/TestSupport.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.Tests/TestSupport.cs
-  Size:                  4.5 KiB (4659 bytes)
-  Last modified:         2026-11-15 14:40:30.000000000 -0500
+  Size:                  4.8 KiB (4874 bytes)
+  Last modified:         2026-12-24 09:14:42.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501464
+  Inode:                 122835877
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               990a346cadc91f63d835bc00e064e49f3ab1d727fca3174a3b7a793326701816
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               62e38c0d8d8334b1104e4b327d0bfb87e4a91953c42f99f9147258a0d9518e32
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Text;
@@ -8670,6 +9116,10 @@ public sealed class FakeFolder(string fullName, uint uidValidity = 1) : IRemoteF
 
     public Dictionary<uint, Exception> ReadFailures { get; } = [];
 
+    public HashSet<uint> MissingEnvelopes { get; } = [];
+
+    public List<RemoteMessage> UnsolicitedEnvelopes { get; } = [];
+
     public List<MessageWindow> Searches { get; } = [];
 
     public List<uint> Reads { get; } = [];
@@ -8695,8 +9145,9 @@ public sealed class FakeFolder(string fullName, uint uidValidity = 1) : IRemoteF
 
     public Task<IReadOnlyList<RemoteMessage>> DescribeAsync(IReadOnlyList<uint> uids, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<RemoteMessage>>(uids
-            .Where(Messages.ContainsKey)
+            .Where(uid => Messages.ContainsKey(uid) && !MissingEnvelopes.Contains(uid))
             .Select(uid => new RemoteMessage(uid, Messages[uid].MessageId, Messages[uid].Subject, InternalDate))
+            .Concat(UnsolicitedEnvelopes)
             .ToList());
 
     public Task<Stream> ReadAsync(uint uid, CancellationToken ct)
@@ -8751,20 +9202,21 @@ public sealed class FakeMailServer : IMailServer, IMailSession
   File name:             MyImapDownloader.slnx
   Relative path:         MyImapDownloader.slnx
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader.slnx
-  Size:                  903 B (903 bytes)
-  Last modified:         2026-11-15 09:59:17.000000000 -0500
+  Size:                  938 B (938 bytes)
+  Last modified:         2026-12-24 09:21:15.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501465
+  Inode:                 122835878
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               ffab6891a8bab4a7f606966584d8b14c93f9130952dc4310330af9d7926aae62
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               7c2ca567db65ad03b555001d5a8a7d70200ce892bc9a844acd0fe39a7d9657eb
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
@@ -8992,15 +9444,15 @@ public sealed class ArchiveIndex : IAsyncDisposable
   File name:             ArchiveNaming.cs
   Relative path:         MyImapDownloader/Archive/ArchiveNaming.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/Archive/ArchiveNaming.cs
-  Size:                  2.4 KiB (2418 bytes)
-  Last modified:         2026-11-15 10:01:17.000000000 -0500
+  Size:                  2.5 KiB (2514 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501469
+  Inode:                 122835881
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               6cebbe1a2c225e53802982dfa49d5e164634f4151c9a73d2407280188d302aed
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               c00e700e23b1ac62340263db10c70e1ed7ea293cd983a33e82b722f768e26087
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Security.Cryptography;
@@ -9039,7 +9491,11 @@ public static partial class ArchiveNaming
         return builder.ToString().TrimEnd('.', ' ');
     }
 
-    public static string FolderDirectory(string folderName) => Sanitize(folderName, MaxFolderLength);
+    public static string FolderDirectory(string folderName)
+    {
+        var name = Sanitize(folderName, MaxFolderLength);
+        return name is "." or ".." ? name.Replace('.', '_') : name;
+    }
 
     public static string FileName(DateTimeOffset internalDate, string safeFileId, string hostName) =>
         $"{internalDate.ToUnixTimeSeconds()}.{safeFileId}.{Sanitize(hostName, MaxHostLength)}.eml";
@@ -9088,15 +9544,15 @@ public static partial class ArchiveNaming
   File name:             EmailArchive.cs
   Relative path:         MyImapDownloader/Archive/EmailArchive.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/Archive/EmailArchive.cs
-  Size:                  4.3 KiB (4407 bytes)
-  Last modified:         2026-11-15 10:02:48.000000000 -0500
+  Size:                  4.3 KiB (4405 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501470
+  Inode:                 122835882
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               0ebe1654cf6a4fe85485f6a1b8cd62b7557a9bbf2e4015c04d1a7d0b54581ede
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               fedf1868ee054f507d8f933bf49489fe293d2c3ee034e89e54baab4f8e9925e5
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Diagnostics;
@@ -9162,7 +9618,7 @@ public sealed class EmailArchive(
 
             if (id is null)
             {
-                id = headers?[HeaderId.MessageId] is { } header && !string.IsNullOrWhiteSpace(header)
+                id = headers?[HeaderId.MessageId] is { } header && header.Any(char.IsLetterOrDigit)
                     ? ArchiveNaming.NormalizeMessageId(header)
                     : await ArchiveNaming.HashFileAsync(staged.Path, ct);
 
@@ -9454,15 +9910,15 @@ public union StoreOutcome(Stored, Duplicate);
   File name:             DownloadCommand.cs
   Relative path:         MyImapDownloader/DownloadCommand.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/DownloadCommand.cs
-  Size:                  3.2 KiB (3302 bytes)
-  Last modified:         2026-11-15 10:04:34.000000000 -0500
+  Size:                  3.5 KiB (3589 bytes)
+  Last modified:         2026-12-24 09:13:18.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501474
+  Inode:                 122835883
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               154089662b8e27be4d27884fd46cf5809199e1e6abef64c0cbcb6623934d1da0
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               0f87567392b517c98693545726457a13ec838e0f09a254ef10343009399ac73d
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.CommandLine;
@@ -9493,11 +9949,11 @@ public static class DownloadCommand
         };
         var startDate = new Option<DateTime?>("--start-date")
         {
-            Description = "Download emails from this date (yyyy-MM-dd)"
+            Description = "Download emails delivered on or after this date (yyyy-MM-dd)"
         };
         var endDate = new Option<DateTime?>("--end-date")
         {
-            Description = "Download emails until this date (yyyy-MM-dd)"
+            Description = "Download emails delivered before this date (yyyy-MM-dd)"
         };
         var allFolders = new Option<bool>("--all-folders", "-a")
         {
@@ -9523,8 +9979,9 @@ public static class DownloadCommand
             }
         });
 
-        command.SetAction((parseResult, ct) => run(
-            new DownloadOptions
+        command.SetAction(async (parseResult, ct) =>
+        {
+            var options = new DownloadOptions
             {
                 Server = parseResult.GetRequiredValue(server),
                 Username = parseResult.GetRequiredValue(username),
@@ -9535,8 +9992,16 @@ public static class DownloadCommand
                 EndDate = parseResult.GetValue(endDate),
                 AllFolders = parseResult.GetValue(allFolders),
                 Verbose = parseResult.GetValue(verbose)
-            },
-            ct));
+            };
+
+            if (options.Validate() is { } problem)
+            {
+                parseResult.InvocationConfiguration.Error.WriteLine($"Error: {problem}");
+                return 1;
+            }
+
+            return await run(options, ct);
+        });
 
         return command;
     }
@@ -9553,15 +10018,15 @@ public static class DownloadCommand
   File name:             DownloadOptions.cs
   Relative path:         MyImapDownloader/DownloadOptions.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/DownloadOptions.cs
-  Size:                  572 B (572 bytes)
-  Last modified:         2026-11-15 10:02:48.000000000 -0500
+  Size:                  863 B (863 bytes)
+  Last modified:         2026-12-24 09:13:18.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501475
+  Inode:                 122835884
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               58cef4fced891b265f8c46b40ba595ccb0948f50ee5d2b753a29457f9c97ad6e
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               ee3970eaf67401fb32f69357d2398b2366cb57720e1d8d1afdf3136590201e93
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 namespace MyImapDownloader;
@@ -9579,6 +10044,14 @@ public sealed record DownloadOptions
     public bool Verbose { get; init; }
 
     public bool HasDateWindow => StartDate is not null || EndDate is not null;
+
+    public string? Validate() => this switch
+    {
+        { Port: < 1 or > 65535 } => "--port must be between 1 and 65535",
+        { StartDate: { } start, EndDate: { } end } when end.Date <= start.Date =>
+            "--end-date must be later than --start-date",
+        _ => null
+    };
 }
 
 ################################################################################
@@ -9705,15 +10178,15 @@ public static class DownloadSession
   File name:             MailKitMailServer.cs
   Relative path:         MyImapDownloader/Imap/MailKitMailServer.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/Imap/MailKitMailServer.cs
-  Size:                  4.8 KiB (4956 bytes)
-  Last modified:         2026-11-15 10:02:48.000000000 -0500
+  Size:                  4.9 KiB (5062 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501478
+  Inode:                 122835886
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               9475d1c27b3e45d5c1e8ac3785f4eb159042ed2fb68d8b5752bb8755afe41104
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               c6e59d35b6ff42e680ed8f479023683c0e542040ce1a5915015b2126e84dd8f1
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using System.Net.Sockets;
@@ -9824,6 +10297,11 @@ public sealed class MailKitMailServer(DownloadOptions options, ILogger<MailKitMa
 
         public async Task<IReadOnlyList<uint>> FindAsync(MessageWindow window, CancellationToken ct)
         {
+            if (window.AfterUid == uint.MaxValue)
+            {
+                return [];
+            }
+
             var query = window.AfterUid > 0
                 ? SearchQuery.Uids(new UniqueIdRange(new UniqueId(window.AfterUid + 1), UniqueId.MaxValue))
                 : SearchQuery.All;
@@ -10044,15 +10522,15 @@ public sealed class FolderCheckpointTracker
   File name:             FolderSynchronizer.cs
   Relative path:         MyImapDownloader/Sync/FolderSynchronizer.cs
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/MyImapDownloader/Sync/FolderSynchronizer.cs
-  Size:                  4.8 KiB (4892 bytes)
-  Last modified:         2026-11-15 10:03:26.000000000 -0500
+  Size:                  5.2 KiB (5325 bytes)
+  Last modified:         2026-12-24 09:12:32.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501484
+  Inode:                 122835888
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               d89039c7f49696e54cc6c7e9b4fa94226aca3686ca5bd53b4518b222241b64ce
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               e46eae312263749ce8c7d1a0dc28a40051597693a4071b313ba6b954ae4729bd
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 using Microsoft.Extensions.Logging;
@@ -10130,26 +10608,40 @@ public sealed class FolderSynchronizer(
         CancellationToken ct)
     {
         List<uint> failed = [];
+        Dictionary<uint, RemoteMessage> described = [];
 
         foreach (var message in await folder.DescribeAsync(uids, ct))
         {
+            described[message.Uid] = message;
+        }
+
+        foreach (var uid in uids)
+        {
             using var activity = DownloaderTelemetry.ActivitySource.StartActivity("ProcessEmail");
+
+            if (!described.TryGetValue(uid, out var message))
+            {
+                logger.LogWarning("Server returned no envelope for UID {Uid} in {Folder}", uid, folder.FullName);
+                failed.Add(uid);
+                checkpoint.MarkFailed(uid);
+                continue;
+            }
 
             if (!string.IsNullOrWhiteSpace(message.MessageId) && await archive.ContainsAsync(message.MessageId, ct))
             {
                 logger.LogDebug("Skipping duplicate {Id}", message.MessageId);
-                checkpoint.MarkProcessed(message.Uid);
+                checkpoint.MarkProcessed(uid);
                 continue;
             }
 
             if (await TryDownloadAsync(folder, message, ct))
             {
-                checkpoint.MarkProcessed(message.Uid);
+                checkpoint.MarkProcessed(uid);
             }
             else
             {
-                failed.Add(message.Uid);
-                checkpoint.MarkFailed(message.Uid);
+                failed.Add(uid);
+                checkpoint.MarkFailed(uid);
             }
         }
 
@@ -10383,15 +10875,15 @@ public static class DownloaderTelemetry
   File name:             README.md
   Relative path:         README.md
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/README.md
-  Size:                  10.6 KiB (10867 bytes)
-  Last modified:         2026-11-15 14:44:18.000000000 -0500
+  Size:                  11.8 KiB (12071 bytes)
+  Last modified:         2026-12-24 09:26:04.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501488
+  Inode:                 122835889
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               f208ca6c34755fe55cab86ce196e5e0442c3b164a8935a18c35eb51d8e3edacf
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               972ad1e9d6316d808f89d1845cae52ee870e992be25ec254a30645ced66001ad
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 # MyImapDownloader
@@ -10423,7 +10915,7 @@ cd MyImapDownloader
 dotnet build -c Release
 ```
 
-`global.json` accepts .NET SDK `11.0.100-rc.3` or any newer 11.0 SDK. CI builds and releases with the latest GA SDK.
+`global.json` requires .NET SDK `11.0.100` or any newer 11.0 SDK. CI builds and releases with the latest GA SDK.
 
 Or install the latest self-contained Linux release to `/opt` with wrappers in `/usr/local/bin`:
 
@@ -10431,7 +10923,7 @@ Or install the latest self-contained Linux release to `/opt` with wrappers in `/
 bash install.sh
 ```
 
-`install.sh` preserves an existing `appsettings.json`.
+`install.sh` checks each download against the SHA-256 digest GitHub publishes for it, replaces the binary atomically and preserves an existing `appsettings.json`.
 
 ## MyImapDownloader
 
@@ -10444,11 +10936,11 @@ myimapdownloader -s imap.example.com -u you@example.com -p "app-password" -o ~/D
 | `--server` | `-s` | required | IMAP server |
 | `--username` | `-u` | required | Username |
 | `--password` | `-p` | `$MYIMAPDOWNLOADER_PASSWORD` | Password or app password. Required unless the environment variable is set; the variable keeps the secret out of the process list |
-| `--port` | `-r` | `993` | Port (implicit TLS) |
+| `--port` | `-r` | `993` | Port, 1 to 65535 (implicit TLS) |
 | `--output` | `-o` | `EmailArchive` | Archive directory |
 | `--all-folders` | `-a` | `false` | All selectable folders instead of INBOX only |
-| `--start-date` | | | Only messages delivered after this date (`yyyy-MM-dd`) |
-| `--end-date` | | | Only messages delivered before this date (`yyyy-MM-dd`) |
+| `--start-date` | | | Only messages delivered on or after this date (`yyyy-MM-dd`) |
+| `--end-date` | | | Only messages delivered before this date (`yyyy-MM-dd`), so it must be later than `--start-date` |
 | `--verbose` | `-v` | `false` | Debug logging |
 | `--help`, `--version` | `-h` | | |
 
@@ -10473,7 +10965,9 @@ File names are `{internal-date-unix}.{normalized-message-id}.{host}.eml`. Messag
 
 If the target name already exists with identical content (for example after a crash between the move and the index update), the existing file is adopted and a missing sidecar is restored. If the content differs, the new message is stored with a `_1`, `_2`, ... suffix on the message id.
 
-Messages without a `Message-ID` header are identified by the SHA-256 of their content.
+Messages without a usable `Message-ID` header (missing, or without a single letter or digit, such as `<>`) are identified by the SHA-256 of their content.
+
+A folder whose directory name would be `.` or `..` is stored as `_` or `__`, so nothing is ever written outside `<output>`.
 
 `index.v1.db` (SQLite, WAL):
 
@@ -10507,9 +11001,9 @@ Sidecar `.meta.json`:
 4. Stream each new message to disk.
 5. After each batch, advance `LastUid` to the highest UID below the lowest failed UID in this folder run. Failed messages are retried on the next run.
 
-A message that fails on its own (expunged, rejected by the server, local write error) is recorded as failed and the batch continues. A lost connection (I/O error, timeout, protocol error, disconnected client or closed folder) ends the attempt instead, so the session reconnects rather than failing every remaining message in the batch.
+A message that fails on its own (expunged, listed by the server without an envelope, rejected by the server, local write error) is recorded as failed and the batch continues. Envelopes the server sends without being asked are ignored. A lost connection (I/O error, timeout, protocol error, disconnected client or closed folder) ends the attempt instead, so the session reconnects rather than failing every remaining message in the batch.
 
-With `--start-date` or `--end-date` the run searches the whole date window instead, relies on Message-ID deduplication and leaves `LastUid` untouched, so a windowed run can never make a later full run skip older mail.
+With `--start-date` or `--end-date` the run searches the whole date window instead, relies on Message-ID deduplication and leaves `LastUid` untouched, so a windowed run can never make a later full run skip older mail. `--start-date 1970-01-01 --all-folders` therefore audits a whole mailbox and downloads whatever the archive is missing.
 
 Session attempts are retried with exponential backoff (2 s doubling to a 5 minute cap). Each retry opens a new connection and resumes every folder from its saved `LastUid`. Authentication errors and cancellation are not retried.
 
@@ -10519,7 +11013,7 @@ If `index.v1.db` is corrupt or not a SQLite database, it and its `-wal`/`-shm` f
 
 ### Configuration
 
-`appsettings.json` next to the binary; environment variables override it (`Telemetry__EnableMetrics=false`).
+`appsettings.json` next to the binary; environment variables override it (`Telemetry__EnableMetrics=false`). Intervals and file sizes below 1 are treated as 1.
 
 ```json
 {
@@ -10549,7 +11043,7 @@ OpenTelemetry traces, metrics and logs are written as JSONL to the first writabl
 4. `~/.local/share/myimapdownloader/telemetry`
 5. `./telemetry`
 
-If none is writable, telemetry is disabled.
+If none is writable, telemetry is disabled. Relative `XDG_*` values are ignored, as the XDG specification requires.
 
 Files: `{traces|metrics|logs}/{kind}_{yyyyMMdd}_{seq:D4}.jsonl`, rotated daily and at `MaxFileSizeMB`. Properties are PascalCase and null values are omitted; tag and attribute values are strings.
 
@@ -10576,6 +11070,7 @@ The archive root is expected to contain one directory per account, each holding 
 ```bash
 myemailsearch index --content
 myemailsearch search "from:alice@example.com subject:report kafka"
+myemailsearch search "from:*claude*"
 myemailsearch search "date:2025-01-01..2025-06-30 invoice" --format json --limit 50
 myemailsearch status
 myemailsearch rebuild --yes --content
@@ -10602,7 +11097,7 @@ Query syntax:
 
 | Term | Meaning |
 |---|---|
-| `from:addr` | Exact sender, case-insensitive; `*` is a wildcard |
+| `from:addr` | Exact sender, case-insensitive; `*` is a wildcard, so part of an address is `from:*part*` |
 | `to:addr` | Recipient contains |
 | `subject:text` or `subject:"two words"` | Subject contains |
 | `date:YYYY-MM-DD` or `date:YYYY-MM-DD..YYYY-MM-DD` | Sent date range, end inclusive |
@@ -10610,14 +11105,16 @@ Query syntax:
 | `account:name`, `folder:name` | Exact account or folder directory |
 | remaining text | FTS5 phrase; trailing `*` for prefix match |
 
-A term is only recognised at the start of a word, and quoted values may contain other terms (`subject:"from:x"`). The first occurrence of each term wins; repeats and invalid dates are searched as text.
+A term is only recognised at the start of a word, and quoted values may contain other terms (`subject:"from:x"`). The first occurrence of each term wins; repeats and invalid dates are searched as text. `%` and `_` have no special meaning. Quote queries containing `*` so the shell does not expand it.
+
+Sender wildcards are matched inside the covering `from_address` index and only matching rows are read, so they stay fast on large archives. `to:` and `subject:` have no such index and may read every row.
 
 Defaults:
 
 - Archive: `$MYIMAPDOWNLOADER_ARCHIVE`, then `$XDG_DATA_HOME/myimapdownloader`, `~/.local/share/myimapdownloader`, `~/Documents/mail`, `~/mail`.
 - Database: `$XDG_DATA_HOME/myemailsearch/search.db`, else `~/.local/share/myemailsearch/search.db`.
 
-Indexing is incremental by file path and modification time. `rebuild` drops and recreates the index tables. Indexes created by earlier versions are used as they are. Logs go to stderr, so `--format json` and `csv` output on stdout is clean. `search` exits `1` when no index exists.
+Indexing is incremental by file path and modification time. `rebuild` drops and recreates the index tables. Indexes created by earlier versions are used as they are. Logs go to stderr, so `--format json` and `csv` output on stdout is clean. Progress is printed as one line every 10 seconds when stdout is redirected. `search` exits `1` when no index exists or when `--open` cannot open the chosen email.
 
 ## Development
 
@@ -10666,15 +11163,15 @@ See [docs/net11-migration.md](docs/net11-migration.md) for what changed in the .
   File name:             net11-migration.md
   Relative path:         docs/net11-migration.md
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/docs/net11-migration.md
-  Size:                  4.9 KiB (5031 bytes)
-  Last modified:         2026-11-15 14:44:45.000000000 -0500
+  Size:                  5.0 KiB (5070 bytes)
+  Last modified:         2026-12-24 09:21:15.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501490
+  Inode:                 122835891
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               5929745bd0398c01f8427471af942f4a70fd6440cd4492e140a744ee6685a33b
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               25ec8d805c380980f530a8cf79b0792de3068149dc671565f548253a24c6b352
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 # .NET 11 rewrite
@@ -10704,12 +11201,14 @@ See [docs/net11-migration.md](docs/net11-migration.md) for what changed in the .
 
 ## Platform
 
-- `net11.0`, C# 15. `global.json` pins `11.0.100-rc.3` with `rollForward: latestFeature`, so the local RC3 SDK and the GA SDK on CI both resolve.
+- `net11.0`, C# 15. `global.json` pins the GA SDK `11.0.100` with `rollForward: latestFeature`.
 - C# 15: `union StoreOutcome(Stored, Duplicate)`, collection expression arguments (`[with(capacity: ...)]`). C# 14: extension blocks.
 - `Activity.AddException`, `Convert.ToHexStringLower`, `System.Threading.Lock`, `TimeProvider`, the built-in `System.Runtime` meter.
 - Runtime async is still a preview opt-in in .NET 11 and is not enabled.
 
 ## Packages
+
+Versions at the time of the rewrite. `Directory.Packages.props` holds the current ones.
 
 | Package | Change |
 |---|---|
@@ -10750,22 +11249,22 @@ git rm -r MyEmailSearch.Tests/Configuration MyEmailSearch.Tests/Data MyEmailSear
   File name:             global.json
   Relative path:         global.json
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/global.json
-  Size:                  185 B (185 bytes)
-  Last modified:         2026-11-15 09:59:17.000000000 -0500
+  Size:                  171 B (171 bytes)
+  Last modified:         2026-12-24 09:21:15.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 75501491
+  Inode:                 122835892
   Hard links:            1
   MIME type:             application/json
-  SHA-256:               8330db5f5eb20a937e9195537364cca575d2eb0b6ec09753399f2c2e0b4abda2
-  Last git commit:       6c251f2 2026-11-15 14:56:29 -0500 add claude response
+  SHA-256:               1e867200042ac9af56df44daf3c59b3e3fe6df9061ad988f3c09b3b6ca7eef92
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 {
   "sdk": {
-    "version": "11.0.100-rc.3.26522.148",
+    "version": "11.0.100",
     "rollForward": "latestFeature",
-    "allowPrerelease": true
+    "allowPrerelease": false
   },
   "test": {
     "runner": "Microsoft.Testing.Platform"
@@ -10780,154 +11279,121 @@ git rm -r MyEmailSearch.Tests/Configuration MyEmailSearch.Tests/Data MyEmailSear
   File name:             install.sh
   Relative path:         install.sh
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/install.sh
-  Size:                  4.6 KiB (4751 bytes)
-  Last modified:         2026-01-17 08:53:39.764290120 -0500
+  Size:                  3.6 KiB (3719 bytes)
+  Last modified:         2026-12-24 09:21:15.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 4695516
+  Inode:                 122835893
   Hard links:            1
   MIME type:             text/x-shellscript
-  SHA-256:               defb33718b631349c1d4d4c74f996508407557702aa0570ea26f9dfb327b949f
-  Last git commit:       1ca780d 2026-01-17 08:54:51 -0500 clean up
+  SHA-256:               20e18f71b025d31062ffc725b7b6465810e2037b6ee3946c50c53aa7c04a662b
+  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
 
 --- CONTENT ---
 #!/bin/bash
-set -e 
+set -euo pipefail
 
-# --- Configuration ---
 GITHUB_REPO="kusl/MyImapDownloader"
 TOOLS=("MyEmailSearch" "MyImapDownloader")
 INSTALL_BASE="/opt"
+BIN_DIR="/usr/local/bin"
+CONFIG_FILE="appsettings.json"
 
-# --- Helper Functions ---
-function check_deps() {
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+
+fail() {
+    echo "❌ Error: $1" >&2
+    exit 1
+}
+
+check_deps() {
     echo "--> Checking for dependencies..."
-    local deps=("curl" "jq" "unzip")
-    for dep in "${deps[@]}"; do
-        if ! command -v "$dep" &> /dev/null; then
-            echo "Error: $dep is required. Install it with your package manager."
-            exit 1
-        fi
+    local dep
+    for dep in curl jq unzip sha256sum; do
+        command -v "$dep" > /dev/null || fail "$dep is required. Install it with your package manager."
     done
 }
 
-function get_installed_version() {
-    local TOOL_DIR=$1
-    if [ -f "$TOOL_DIR/.version" ]; then
-        cat "$TOOL_DIR/.version"
-    else
-        echo "0.0.0"
-    fi
-}
+install_tool() {
+    local tool="$1"
+    local release_json="$2"
+    local latest_version="$3"
 
-function install_tool() {
-    local TOOL_NAME=$1
-    local RELEASE_JSON=$2
-    local LATEST_VERSION=$3
-    
-    local INSTALL_DIR="$INSTALL_BASE/${TOOL_NAME,,}"
-    local SYMLINK_NAME="${TOOL_NAME,,}"
-    local CONFIG_FILE="appsettings.json"
-    local CURRENT_VERSION=$(get_installed_version "$INSTALL_DIR")
+    local name="${tool,,}"
+    local install_dir="$INSTALL_BASE/$name"
+    local stage="$WORK_DIR/$name"
+    local current_version="0.0.0"
+    if [[ -f "$install_dir/.version" ]]; then
+        current_version="$(< "$install_dir/.version")"
+    fi
 
     echo "=========================================="
-    echo "Processing: $TOOL_NAME"
-    echo "Installed:  $CURRENT_VERSION"
-    echo "Latest:     $LATEST_VERSION"
+    echo "Processing: $tool"
+    echo "Installed:  $current_version"
+    echo "Latest:     $latest_version"
     echo "=========================================="
 
-    if [ "$CURRENT_VERSION" == "$LATEST_VERSION" ]; then
-        echo "✅ $TOOL_NAME is already up to date."
-        return 0
+    if [[ "$current_version" == "$latest_version" ]]; then
+        echo "✅ $tool is already up to date."
+        return
     fi
 
-    # 1. Identify URL (Fixed logic for versioned filenames)
-    local DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r ".assets[] | select(.name | contains(\"$TOOL_NAME\") and contains(\"linux-x64\") and contains(\".zip\")) | .browser_download_url")
+    local asset
+    asset="$(jq -c --arg prefix "$tool-linux-x64-" \
+        'first(.assets[] | select(.name | startswith($prefix) and endswith(".zip")))' <<< "$release_json")"
+    [[ -n "$asset" ]] || fail "Could not find a linux-x64 asset for $tool in this release."
 
-    if [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" == "null" ]; then
-        echo "❌ Error: Could not find a linux-x64 asset for $TOOL_NAME in this release."
-        return 1
-    fi
+    local url digest
+    url="$(jq -r '.browser_download_url' <<< "$asset")"
+    digest="$(jq -r '.digest // empty' <<< "$asset")"
 
-    echo "--> Found asset: $DOWNLOAD_URL"
+    echo "--> Downloading $url"
+    mkdir -p "$stage"
+    curl -fL --retry 3 --progress-bar -o "$stage/download.zip" "$url"
 
-    # 2. Setup Temp
-    local TEMP_DIR=$(mktemp -d)
-    local ZIP_FILE="$TEMP_DIR/download.zip"
-
-    # 3. Download & Extract
-    echo "--> Downloading..."
-    curl -L -o "$ZIP_FILE" "$DOWNLOAD_URL" --progress-bar
-    unzip -q "$ZIP_FILE" -d "$TEMP_DIR/extract"
-
-    # 4. Handle Config Preservation
-    if [ ! -d "$INSTALL_DIR" ]; then sudo mkdir -p "$INSTALL_DIR"; fi
-    if [ -f "$INSTALL_DIR/$CONFIG_FILE" ]; then
-        echo "--> Backing up existing config..."
-        cp "$INSTALL_DIR/$CONFIG_FILE" "$TEMP_DIR/appsettings.backup"
-    fi
-
-    # 5. Install Binary
-    echo "--> Deploying binary..."
-    local BINARY_SOURCE=$(find "$TEMP_DIR/extract" -type f -name "$TOOL_NAME" | head -n 1)
-    
-    if [ -z "$BINARY_SOURCE" ]; then
-        echo "❌ Error: Binary $TOOL_NAME not found in zip."
-        return 1
-    fi
-
-    # Remove old binary specifically to avoid 'text file busy' errors
-    if [ -f "$INSTALL_DIR/$TOOL_NAME" ]; then
-        sudo rm "$INSTALL_DIR/$TOOL_NAME"
-    fi
-
-    sudo cp "$BINARY_SOURCE" "$INSTALL_DIR/$TOOL_NAME"
-    sudo chmod +x "$INSTALL_DIR/$TOOL_NAME"
-
-    # Restore config or copy new default
-    if [ -f "$TEMP_DIR/appsettings.backup" ]; then
-        sudo cp "$TEMP_DIR/appsettings.backup" "$INSTALL_DIR/$CONFIG_FILE"
+    if [[ "$digest" == sha256:* ]]; then
+        echo "--> Verifying SHA-256 digest..."
+        sha256sum --check --quiet <<< "${digest#sha256:}  $stage/download.zip" \
+            || fail "The download of $tool does not match its published digest."
     else
-        local NEW_CONFIG=$(find "$TEMP_DIR/extract" -type f -name "$CONFIG_FILE" | head -n 1)
-        [ -f "$NEW_CONFIG" ] && sudo cp "$NEW_CONFIG" "$INSTALL_DIR/$CONFIG_FILE"
+        echo "--> This release publishes no digest; skipping verification."
     fi
-    [ -f "$INSTALL_DIR/$CONFIG_FILE" ] && sudo chmod 644 "$INSTALL_DIR/$CONFIG_FILE"
 
-    # 6. Finalize: Create Wrapper Script (The Fix)
-    echo "--> Creating wrapper script in /usr/local/bin/$SYMLINK_NAME"
-    
-    # We use a temp file to build the wrapper content, then sudo move it
-    local WRAPPER_TMP="$TEMP_DIR/wrapper.sh"
-    
-    cat <<EOF > "$WRAPPER_TMP"
+    unzip -q "$stage/download.zip" -d "$stage/extract"
+    [[ -f "$stage/extract/$tool" ]] || fail "Binary $tool not found in zip."
+
+    echo "--> Deploying to $install_dir..."
+    sudo mkdir -p "$install_dir"
+    sudo install -m 755 "$stage/extract/$tool" "$install_dir/$tool.new"
+    sudo mv -f "$install_dir/$tool.new" "$install_dir/$tool"
+
+    if [[ -f "$install_dir/$CONFIG_FILE" ]]; then
+        echo "--> Keeping existing $CONFIG_FILE"
+    elif [[ -f "$stage/extract/$CONFIG_FILE" ]]; then
+        sudo install -m 644 "$stage/extract/$CONFIG_FILE" "$install_dir/$CONFIG_FILE"
+    fi
+
+    echo "--> Creating wrapper script in $BIN_DIR/$name"
+    cat > "$stage/wrapper.sh" << WRAPPER
 #!/bin/bash
-# Wrapper for $TOOL_NAME to ensure native dependencies load correctly
-export DOTNET_BUNDLE_EXTRACT_BASE_DIR="\${HOME}/.cache/${TOOL_NAME,,}_bundle"
-exec "$INSTALL_DIR/$TOOL_NAME" "\$@"
-EOF
+export DOTNET_BUNDLE_EXTRACT_BASE_DIR="\${HOME}/.cache/${name}_bundle"
+exec "$install_dir/$tool" "\$@"
+WRAPPER
+    sudo install -m 755 "$stage/wrapper.sh" "$BIN_DIR/$name"
 
-    # Install the wrapper
-    sudo mv "$WRAPPER_TMP" "/usr/local/bin/$SYMLINK_NAME"
-    sudo chmod +x "/usr/local/bin/$SYMLINK_NAME"
-    
-    # Save version
-    echo "$LATEST_VERSION" | sudo tee "$INSTALL_DIR/.version" > /dev/null
-
-    rm -rf "$TEMP_DIR"
-    echo "✅ Successfully updated $TOOL_NAME"
+    echo "$latest_version" | sudo tee "$install_dir/.version" > /dev/null
+    echo "✅ Successfully updated $tool"
 }
 
-# --- Main ---
 check_deps
 
 echo "--> Fetching release info for $GITHUB_REPO..."
-RELEASE_JSON=$(curl -s "https://api.github.com/repos/$GITHUB_REPO/releases/latest")
-LATEST_VERSION=$(echo "$RELEASE_JSON" | jq -r .tag_name | sed 's/rolling-build-//')
-
-if [ -z "$LATEST_VERSION" ] || [ "$LATEST_VERSION" == "null" ]; then
-    echo "❌ Error: Could not determine latest version."
-    exit 1
-fi
+RELEASE_JSON="$(curl -fsSL --retry 3 "https://api.github.com/repos/$GITHUB_REPO/releases/latest")" \
+    || fail "Could not fetch release info."
+LATEST_TAG="$(jq -r '.tag_name // empty' <<< "$RELEASE_JSON")"
+LATEST_VERSION="${LATEST_TAG#rolling-build-}"
+[[ -n "$LATEST_VERSION" ]] || fail "Could not determine latest version."
 
 for tool in "${TOOLS[@]}"; do
     install_tool "$tool" "$RELEASE_JSON" "$LATEST_VERSION"
@@ -10940,10 +11406,10 @@ echo "**************************************************"
 ################################################################################
 # DUMP SUMMARY
 ################################################################################
-  Files dumped   : 98
-  Total size     : 297.3 KiB (304407 bytes)
+  Files dumped   : 100
+  Total size     : 314.5 KiB (322042 bytes)
   Output file    : /home/kushal/src/dotnet/MyImapDownloader/docs/llm/dump.txt
-  Completed at   : 2026-12-24T08:41:28-05:00
+  Completed at   : 2026-12-24T10:41:28-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################

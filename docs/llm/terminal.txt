@@ -313,3 +313,113 @@ real	0m2.022s
 user	0m1.827s
 sys	0m0.353s
 kushal@fedora:~/src/dotnet/MyImapDownloader$ cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
+
+real	0m6.957s
+user	0m11.459s
+sys	0m0.809s
+
+real	0m3.243s
+user	0m1.495s
+sys	0m1.972s
+Restore complete (0.2s)
+  MyImapDownloader.Core net11.0 succeeded (1.6s) → MyImapDownloader.Core/bin/Debug/net11.0/MyImapDownloader.Core.dll
+  MyImapDownloader net11.0 succeeded (0.7s) → MyImapDownloader/bin/Debug/net11.0/MyImapDownloader.dll
+  MyImapDownloader.Core.Tests net11.0 succeeded (0.7s) → MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll
+  MyEmailSearch net11.0 succeeded (0.8s) → MyEmailSearch/bin/Debug/net11.0/MyEmailSearch.dll
+  MyEmailSearch.Tests net11.0 succeeded (0.8s) → MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll
+  MyImapDownloader.Tests net11.0 succeeded (0.9s) → MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll
+
+Build succeeded in 3.4s
+
+real	0m3.527s
+user	0m0.398s
+sys	0m0.052s
+Running tests from MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64)
+Running tests from MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64)
+Running tests from MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64)
+MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (767ms)
+MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (819ms)
+MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (761ms)
+
+  In process file artifacts produced:
+    - TestResults/MyImapDownloader.Core.Tests-linux-net11.0-report.html
+    - TestResults/MyImapDownloader.Tests-linux-net11.0-report.html
+    - TestResults/MyEmailSearch.Tests-linux-net11.0-report.html
+
+Test run summary: Passed!
+  MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (819ms)
+  MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (767ms)
+  MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (761ms)
+
+  total: 230
+  failed: 0
+  succeeded: 230
+  skipped: 0
+  duration: 1s 132ms
+
+real	0m2.206s
+user	0m6.207s
+sys	0m0.982s
+Restore complete (0.1s)
+
+Build succeeded in 0.2s
+Project 'MyImapDownloader.Core.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > TUnit                1.95.10     1.95.10 
+
+Project 'MyImapDownloader.Core' has the following package references
+   [net11.0]: 
+   Top-level Package                                Requested   Resolved
+   > Microsoft.Data.Sqlite                          11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration.Binder      11.0.1      11.0.1  
+   > Microsoft.Extensions.Logging.Console           11.0.1      11.0.1  
+   > OpenTelemetry                                  1.22.0      1.22.0  
+
+Project 'MyEmailSearch.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > TUnit                1.95.10     1.95.10 
+
+Project 'MyEmailSearch' has the following package references
+   [net11.0]: 
+   Top-level Package         Requested   Resolved
+   > MimeKit.Core            5.2.0       5.2.0   
+   > System.CommandLine      3.0.1       3.0.1   
+
+Project 'MyImapDownloader.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > TUnit                1.95.10     1.95.10 
+
+Project 'MyImapDownloader' has the following package references
+   [net11.0]: 
+   Top-level Package                                              Requested   Resolved
+   > MailKit                                                      5.2.0       5.2.0   
+   > Microsoft.Extensions.Configuration.EnvironmentVariables      11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration.Json                      11.0.1      11.0.1  
+   > Polly.Core                                                   8.9.1       8.9.1   
+   > System.CommandLine                                           3.0.1       3.0.1   
+
+
+real	0m1.579s
+user	0m1.201s
+sys	0m0.419s
+Restore complete (0.1s)
+
+Build succeeded in 0.1s
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+
+The given project `MyImapDownloader.Core.Tests` has no updates given the current sources.
+The given project `MyImapDownloader.Core` has no updates given the current sources.
+The given project `MyEmailSearch.Tests` has no updates given the current sources.
+The given project `MyEmailSearch` has no updates given the current sources.
+The given project `MyImapDownloader.Tests` has no updates given the current sources.
+The given project `MyImapDownloader` has no updates given the current sources.
+
+real	0m4.359s
+user	0m2.756s
+sys	0m0.408s
+kushal@fedora:~/src/dotnet/MyImapDownloader$ 
