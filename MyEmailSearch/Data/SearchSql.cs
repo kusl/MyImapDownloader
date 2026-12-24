@@ -72,8 +72,9 @@ public static class SearchSql
         {
             if (query.FromAddress.Contains('*'))
             {
-                conditions.Add("emails.from_address LIKE @fromAddress");
-                parameters.Add(("@fromAddress", query.FromAddress.Replace('*', '%')));
+                conditions.Add(
+                    @"+emails.id IN (SELECT id FROM emails WHERE from_address LIKE @fromAddress ESCAPE '\')");
+                parameters.Add(("@fromAddress", EscapeLike(query.FromAddress).Replace('*', '%')));
             }
             else
             {
@@ -84,14 +85,14 @@ public static class SearchSql
 
         if (!string.IsNullOrWhiteSpace(query.ToAddress))
         {
-            conditions.Add("emails.to_addresses LIKE @toAddress");
-            parameters.Add(("@toAddress", $"%{query.ToAddress}%"));
+            conditions.Add(@"emails.to_addresses LIKE @toAddress ESCAPE '\'");
+            parameters.Add(("@toAddress", $"%{EscapeLike(EmailDocument.ToJsonFragment(query.ToAddress))}%"));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Subject))
         {
-            conditions.Add("emails.subject LIKE @subject");
-            parameters.Add(("@subject", $"%{query.Subject}%"));
+            conditions.Add(@"emails.subject LIKE @subject ESCAPE '\'");
+            parameters.Add(("@subject", $"%{EscapeLike(query.Subject)}%"));
         }
 
         if (query.DateFrom is { } dateFrom)
@@ -125,4 +126,7 @@ public static class SearchSql
 
         return (source, parameters, match is not null);
     }
+
+    private static string EscapeLike(string value) =>
+        value.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 }

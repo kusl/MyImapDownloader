@@ -15,7 +15,11 @@ public sealed class TelemetryOptions
     public int FlushIntervalSeconds { get; set; } = 5;
     public int MetricsExportIntervalSeconds { get; set; } = 15;
 
-    public long MaxFileSizeBytes => MaxFileSizeMB * 1024L * 1024L;
+    public long MaxFileSizeBytes => Math.Max(MaxFileSizeMB, 1) * 1024L * 1024L;
+
+    public int FlushIntervalMilliseconds => ToMilliseconds(FlushIntervalSeconds);
+
+    public int MetricsExportIntervalMilliseconds => ToMilliseconds(MetricsExportIntervalSeconds);
 
     public static TelemetryOptions From(IConfiguration configuration, string serviceName, string serviceVersion)
     {
@@ -23,4 +27,6 @@ public sealed class TelemetryOptions
         configuration.GetSection(SectionName).Bind(options);
         return options;
     }
+
+    private static int ToMilliseconds(int seconds) => (int)Math.Clamp(seconds * 1000L, 1000L, int.MaxValue);
 }

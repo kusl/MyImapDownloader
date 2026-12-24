@@ -35,4 +35,14 @@ public class XdgDirectoriesTests
         await Assert.That(xdg.DataHomeOverride).IsNull();
         await Assert.That(xdg.Variable("MISSING")).IsNull();
     }
+
+    [Test]
+    public async Task RelativeBaseDirectories_AreIgnored()
+    {
+        var xdg = Create(("XDG_DATA_HOME", "data"), ("XDG_STATE_HOME", "./state"), ("OTHER", "relative"));
+
+        await Assert.That(xdg.DataHome).IsEqualTo(Path.Combine("/home/test", ".local", "share"));
+        await Assert.That(xdg.StateHome).IsEqualTo(Path.Combine("/home/test", ".local", "state"));
+        await Assert.That(xdg.Variable("OTHER")).IsEqualTo("relative");
+    }
 }

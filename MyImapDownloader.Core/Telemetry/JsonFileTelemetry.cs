@@ -24,7 +24,7 @@ public sealed class JsonFileTelemetry : IDisposable
     private JsonFileTelemetry(TelemetryOptions options, string sourceName, string? directory, TimeProvider time)
     {
         OutputDirectory = directory;
-        _flushIntervalMilliseconds = options.FlushIntervalSeconds * 1000;
+        _flushIntervalMilliseconds = options.FlushIntervalMilliseconds;
         _resource = ResourceBuilder.CreateDefault()
             .AddService(serviceName: options.ServiceName, serviceVersion: options.ServiceVersion);
 
@@ -53,7 +53,7 @@ public sealed class JsonFileTelemetry : IDisposable
                 .AddMeter(RuntimeMeterName)
                 .AddReader(new PeriodicExportingMetricReader(
                     new JsonLinesMetricExporter(metricWriter),
-                    exportIntervalMilliseconds: options.MetricsExportIntervalSeconds * 1000))
+                    exportIntervalMilliseconds: options.MetricsExportIntervalMilliseconds))
                 .Build();
         }
 

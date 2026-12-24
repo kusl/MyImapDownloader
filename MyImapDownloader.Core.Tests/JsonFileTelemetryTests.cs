@@ -76,4 +76,23 @@ public class JsonFileTelemetryTests : IDisposable
         await Assert.That(ReadAll("metrics")).IsEqualTo("");
         await Assert.That(ReadAll("logs")).IsEqualTo("");
     }
+
+    [Test]
+    public async Task Start_AcceptsZeroIntervalsAndFileSize()
+    {
+        var options = new TelemetryOptions
+        {
+            FlushIntervalSeconds = 0,
+            MetricsExportIntervalSeconds = 0,
+            MaxFileSizeMB = 0
+        };
+        using var source = new ActivitySource(_sourceName);
+
+        using (JsonFileTelemetry.Start(options, _sourceName, _temp.Path))
+        {
+            using var activity = source.StartActivity("ZeroTest");
+        }
+
+        await Assert.That(ReadAll("traces")).Contains("\"OperationName\":\"ZeroTest\"");
+    }
 }

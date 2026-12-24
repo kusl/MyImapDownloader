@@ -61,7 +61,7 @@ public sealed class EmailArchive(
 
             if (id is null)
             {
-                id = headers?[HeaderId.MessageId] is { } header && !string.IsNullOrWhiteSpace(header)
+                id = headers?[HeaderId.MessageId] is { } header && header.Any(char.IsLetterOrDigit)
                     ? ArchiveNaming.NormalizeMessageId(header)
                     : await ArchiveNaming.HashFileAsync(staged.Path, ct);
 

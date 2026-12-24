@@ -8,9 +8,9 @@ public sealed class XdgDirectories(Func<string, string?> environment, string hom
 
     public string Home => home;
 
-    public string? DataHomeOverride => Variable("XDG_DATA_HOME");
+    public string? DataHomeOverride => AbsolutePath("XDG_DATA_HOME");
 
-    public string? StateHomeOverride => Variable("XDG_STATE_HOME");
+    public string? StateHomeOverride => AbsolutePath("XDG_STATE_HOME");
 
     public string DataHome => DataHomeOverride ?? Path.Combine(home, ".local", "share");
 
@@ -18,4 +18,7 @@ public sealed class XdgDirectories(Func<string, string?> environment, string hom
 
     public string? Variable(string name) =>
         environment(name) is { } value && !string.IsNullOrWhiteSpace(value) ? value : null;
+
+    private string? AbsolutePath(string name) =>
+        Variable(name) is { } value && Path.IsPathRooted(value) ? value : null;
 }

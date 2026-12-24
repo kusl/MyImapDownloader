@@ -121,4 +121,33 @@ public class SearchCliTests : IDisposable
         await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(output).Contains("Indexed: 2");
     }
+
+    [Test]
+    [Arguments("99", 1)]
+    [Arguments("abc", 1)]
+    [Arguments("q", 0)]
+    [Arguments("", 0)]
+    public async Task Search_OpenExitCodeReflectsTheChoice(string choice, int expectedExitCode)
+    {
+        Sample.WriteEmail(Archive, "work", "INBOX", "one");
+        await RunAsync("", "index");
+
+        var (exitCode, _, _) = await RunAsync(choice + "\n", "search", "account:work", "--open");
+
+        await Assert.That(exitCode).IsEqualTo(expectedExitCode);
+        await Assert.That(_opened.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Search_OpenFailsWhenTheFileIsGone()
+    {
+        var path = Sample.WriteEmail(Archive, "work", "INBOX", "one");
+        await RunAsync("", "index");
+        File.Delete(path);
+
+        var (exitCode, _, error) = await RunAsync("1\n", "search", "account:work", "--open");
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(error).Contains("Email file not found");
+    }
 }

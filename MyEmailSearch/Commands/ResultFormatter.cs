@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 using MyEmailSearch.Data;
@@ -27,6 +28,9 @@ public static class ResultFormatter
     public static string Truncate(string value, int maxLength) =>
         value.Length <= maxLength ? value : value[..(maxLength - 3)] + "...";
 
+    public static string FormatDay(DateTimeOffset? date) =>
+        date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "Unknown";
+
     private static void WriteTable(TextWriter output, SearchResultSet results)
     {
         if (results.TotalCount == 0)
@@ -42,7 +46,7 @@ public static class ResultFormatter
 
         foreach (var result in results.Results)
         {
-            var date = result.Email.DateSent?.ToString("yyyy-MM-dd") ?? "Unknown";
+            var date = FormatDay(result.Email.DateSent);
             var from = Truncate(result.Email.FromAddress ?? "Unknown", 28);
             var subject = Truncate(result.Email.Subject ?? "(no subject)", 48);
             output.WriteLine($"{date,-12} {from,-30} {subject,-50}");
@@ -67,7 +71,7 @@ public static class ResultFormatter
                 Quote(email.MessageId),
                 Quote(email.FromAddress),
                 Quote(email.Subject),
-                Quote(email.DateSent?.ToString("yyyy-MM-dd HH:mm:ss")),
+                Quote(email.DateSent?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)),
                 Quote(email.Folder),
                 Quote(email.Account),
                 Quote(email.FilePath)));

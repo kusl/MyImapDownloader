@@ -20,6 +20,8 @@ public static class SnippetGenerator
 
         var firstMatch = searchTerms
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(term => term.TrimEnd('*'))
+            .Where(term => term.Length > 0)
             .Select(term => bodyText.IndexOf(term, StringComparison.OrdinalIgnoreCase))
             .Where(index => index >= 0)
             .DefaultIfEmpty(-1)

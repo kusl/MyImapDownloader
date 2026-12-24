@@ -73,26 +73,40 @@ public sealed class FolderSynchronizer(
         CancellationToken ct)
     {
         List<uint> failed = [];
+        Dictionary<uint, RemoteMessage> described = [];
 
         foreach (var message in await folder.DescribeAsync(uids, ct))
         {
+            described[message.Uid] = message;
+        }
+
+        foreach (var uid in uids)
+        {
             using var activity = DownloaderTelemetry.ActivitySource.StartActivity("ProcessEmail");
+
+            if (!described.TryGetValue(uid, out var message))
+            {
+                logger.LogWarning("Server returned no envelope for UID {Uid} in {Folder}", uid, folder.FullName);
+                failed.Add(uid);
+                checkpoint.MarkFailed(uid);
+                continue;
+            }
 
             if (!string.IsNullOrWhiteSpace(message.MessageId) && await archive.ContainsAsync(message.MessageId, ct))
             {
                 logger.LogDebug("Skipping duplicate {Id}", message.MessageId);
-                checkpoint.MarkProcessed(message.Uid);
+                checkpoint.MarkProcessed(uid);
                 continue;
             }
 
             if (await TryDownloadAsync(folder, message, ct))
             {
-                checkpoint.MarkProcessed(message.Uid);
+                checkpoint.MarkProcessed(uid);
             }
             else
             {
-                failed.Add(message.Uid);
-                checkpoint.MarkFailed(message.Uid);
+                failed.Add(uid);
+                checkpoint.MarkFailed(uid);
             }
         }
 

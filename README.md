@@ -27,7 +27,7 @@ cd MyImapDownloader
 dotnet build -c Release
 ```
 
-`global.json` accepts .NET SDK `11.0.100-rc.3` or any newer 11.0 SDK. CI builds and releases with the latest GA SDK.
+`global.json` requires .NET SDK `11.0.100` or any newer 11.0 SDK. CI builds and releases with the latest GA SDK.
 
 Or install the latest self-contained Linux release to `/opt` with wrappers in `/usr/local/bin`:
 
@@ -35,7 +35,7 @@ Or install the latest self-contained Linux release to `/opt` with wrappers in `/
 bash install.sh
 ```
 
-`install.sh` preserves an existing `appsettings.json`.
+`install.sh` checks each download against the SHA-256 digest GitHub publishes for it, replaces the binary atomically and preserves an existing `appsettings.json`.
 
 ## MyImapDownloader
 
@@ -48,11 +48,11 @@ myimapdownloader -s imap.example.com -u you@example.com -p "app-password" -o ~/D
 | `--server` | `-s` | required | IMAP server |
 | `--username` | `-u` | required | Username |
 | `--password` | `-p` | `$MYIMAPDOWNLOADER_PASSWORD` | Password or app password. Required unless the environment variable is set; the variable keeps the secret out of the process list |
-| `--port` | `-r` | `993` | Port (implicit TLS) |
+| `--port` | `-r` | `993` | Port, 1 to 65535 (implicit TLS) |
 | `--output` | `-o` | `EmailArchive` | Archive directory |
 | `--all-folders` | `-a` | `false` | All selectable folders instead of INBOX only |
-| `--start-date` | | | Only messages delivered after this date (`yyyy-MM-dd`) |
-| `--end-date` | | | Only messages delivered before this date (`yyyy-MM-dd`) |
+| `--start-date` | | | Only messages delivered on or after this date (`yyyy-MM-dd`) |
+| `--end-date` | | | Only messages delivered before this date (`yyyy-MM-dd`), so it must be later than `--start-date` |
 | `--verbose` | `-v` | `false` | Debug logging |
 | `--help`, `--version` | `-h` | | |
 
@@ -77,7 +77,9 @@ File names are `{internal-date-unix}.{normalized-message-id}.{host}.eml`. Messag
 
 If the target name already exists with identical content (for example after a crash between the move and the index update), the existing file is adopted and a missing sidecar is restored. If the content differs, the new message is stored with a `_1`, `_2`, ... suffix on the message id.
 
-Messages without a `Message-ID` header are identified by the SHA-256 of their content.
+Messages without a usable `Message-ID` header (missing, or without a single letter or digit, such as `<>`) are identified by the SHA-256 of their content.
+
+A folder whose directory name would be `.` or `..` is stored as `_` or `__`, so nothing is ever written outside `<output>`.
 
 `index.v1.db` (SQLite, WAL):
 
@@ -111,9 +113,9 @@ Sidecar `.meta.json`:
 4. Stream each new message to disk.
 5. After each batch, advance `LastUid` to the highest UID below the lowest failed UID in this folder run. Failed messages are retried on the next run.
 
-A message that fails on its own (expunged, rejected by the server, local write error) is recorded as failed and the batch continues. A lost connection (I/O error, timeout, protocol error, disconnected client or closed folder) ends the attempt instead, so the session reconnects rather than failing every remaining message in the batch.
+A message that fails on its own (expunged, listed by the server without an envelope, rejected by the server, local write error) is recorded as failed and the batch continues. Envelopes the server sends without being asked are ignored. A lost connection (I/O error, timeout, protocol error, disconnected client or closed folder) ends the attempt instead, so the session reconnects rather than failing every remaining message in the batch.
 
-With `--start-date` or `--end-date` the run searches the whole date window instead, relies on Message-ID deduplication and leaves `LastUid` untouched, so a windowed run can never make a later full run skip older mail.
+With `--start-date` or `--end-date` the run searches the whole date window instead, relies on Message-ID deduplication and leaves `LastUid` untouched, so a windowed run can never make a later full run skip older mail. `--start-date 1970-01-01 --all-folders` therefore audits a whole mailbox and downloads whatever the archive is missing.
 
 Session attempts are retried with exponential backoff (2 s doubling to a 5 minute cap). Each retry opens a new connection and resumes every folder from its saved `LastUid`. Authentication errors and cancellation are not retried.
 
@@ -123,7 +125,7 @@ If `index.v1.db` is corrupt or not a SQLite database, it and its `-wal`/`-shm` f
 
 ### Configuration
 
-`appsettings.json` next to the binary; environment variables override it (`Telemetry__EnableMetrics=false`).
+`appsettings.json` next to the binary; environment variables override it (`Telemetry__EnableMetrics=false`). Intervals and file sizes below 1 are treated as 1.
 
 ```json
 {
@@ -153,7 +155,7 @@ OpenTelemetry traces, metrics and logs are written as JSONL to the first writabl
 4. `~/.local/share/myimapdownloader/telemetry`
 5. `./telemetry`
 
-If none is writable, telemetry is disabled.
+If none is writable, telemetry is disabled. Relative `XDG_*` values are ignored, as the XDG specification requires.
 
 Files: `{traces|metrics|logs}/{kind}_{yyyyMMdd}_{seq:D4}.jsonl`, rotated daily and at `MaxFileSizeMB`. Properties are PascalCase and null values are omitted; tag and attribute values are strings.
 
@@ -180,6 +182,7 @@ The archive root is expected to contain one directory per account, each holding 
 ```bash
 myemailsearch index --content
 myemailsearch search "from:alice@example.com subject:report kafka"
+myemailsearch search "from:*claude*"
 myemailsearch search "date:2025-01-01..2025-06-30 invoice" --format json --limit 50
 myemailsearch status
 myemailsearch rebuild --yes --content
@@ -206,7 +209,7 @@ Query syntax:
 
 | Term | Meaning |
 |---|---|
-| `from:addr` | Exact sender, case-insensitive; `*` is a wildcard |
+| `from:addr` | Exact sender, case-insensitive; `*` is a wildcard, so part of an address is `from:*part*` |
 | `to:addr` | Recipient contains |
 | `subject:text` or `subject:"two words"` | Subject contains |
 | `date:YYYY-MM-DD` or `date:YYYY-MM-DD..YYYY-MM-DD` | Sent date range, end inclusive |
@@ -214,14 +217,16 @@ Query syntax:
 | `account:name`, `folder:name` | Exact account or folder directory |
 | remaining text | FTS5 phrase; trailing `*` for prefix match |
 
-A term is only recognised at the start of a word, and quoted values may contain other terms (`subject:"from:x"`). The first occurrence of each term wins; repeats and invalid dates are searched as text.
+A term is only recognised at the start of a word, and quoted values may contain other terms (`subject:"from:x"`). The first occurrence of each term wins; repeats and invalid dates are searched as text. `%` and `_` have no special meaning. Quote queries containing `*` so the shell does not expand it.
+
+Sender wildcards are matched inside the covering `from_address` index and only matching rows are read, so they stay fast on large archives. `to:` and `subject:` have no such index and may read every row.
 
 Defaults:
 
 - Archive: `$MYIMAPDOWNLOADER_ARCHIVE`, then `$XDG_DATA_HOME/myimapdownloader`, `~/.local/share/myimapdownloader`, `~/Documents/mail`, `~/mail`.
 - Database: `$XDG_DATA_HOME/myemailsearch/search.db`, else `~/.local/share/myemailsearch/search.db`.
 
-Indexing is incremental by file path and modification time. `rebuild` drops and recreates the index tables. Indexes created by earlier versions are used as they are. Logs go to stderr, so `--format json` and `csv` output on stdout is clean. `search` exits `1` when no index exists.
+Indexing is incremental by file path and modification time. `rebuild` drops and recreates the index tables. Indexes created by earlier versions are used as they are. Logs go to stderr, so `--format json` and `csv` output on stdout is clean. Progress is printed as one line every 10 seconds when stdout is redirected. `search` exits `1` when no index exists or when `--open` cannot open the chosen email.
 
 ## Development
 

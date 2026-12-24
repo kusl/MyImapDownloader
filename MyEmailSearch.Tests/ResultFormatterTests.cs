@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 using MyEmailSearch.Commands;
@@ -97,5 +98,19 @@ public class ResultFormatterTests
     {
         await Assert.That(ResultFormatter.Truncate("abcdefghij", 8)).IsEqualTo("abcde...");
         await Assert.That(ResultFormatter.Truncate("abc", 8)).IsEqualTo("abc");
+    }
+
+    [Test]
+    [Arguments("fi-FI")]
+    [Arguments("th-TH")]
+    public async Task Dates_DoNotDependOnTheCurrentCulture(string culture)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+
+        var csv = Format(Results(), "csv");
+        var table = Format(Results(), "table");
+
+        await Assert.That(csv).Contains("\"2023-11-14 22:13:20\"");
+        await Assert.That(table).Contains("2023-11-14 ");
     }
 }

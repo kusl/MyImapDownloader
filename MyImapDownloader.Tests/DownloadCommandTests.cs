@@ -139,4 +139,31 @@ public class DownloadCommandTests
 
         await Assert.That(exitCode).IsEqualTo(7);
     }
+
+    [Test]
+    [Arguments("0")]
+    [Arguments("65536")]
+    [Arguments("abc")]
+    public async Task InvalidPort_FailsWithoutInvokingAction(string port)
+    {
+        var (exitCode, options) = await InvokeAsync(
+            0, null, "-s", "imap.example.com", "-u", "me", "-p", "pw", "--port", port);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(options).IsNull();
+    }
+
+    [Test]
+    [Arguments("2024-02-01", "2024-01-15")]
+    [Arguments("2024-01-15", "2024-01-15")]
+    [Arguments("notadate", "2024-01-15")]
+    public async Task InvalidDateWindow_FailsWithoutInvokingAction(string startDate, string endDate)
+    {
+        var (exitCode, options) = await InvokeAsync(
+            0, null,
+            "-s", "imap.example.com", "-u", "me", "-p", "pw", "--start-date", startDate, "--end-date", endDate);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(options).IsNull();
+    }
 }

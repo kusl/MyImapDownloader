@@ -2,6 +2,8 @@ using Microsoft.Data.Sqlite;
 
 using MyEmailSearch.Data;
 
+using MyImapDownloader.Core.Storage;
+
 namespace MyEmailSearch.Tests;
 
 public class SearchDatabaseTests : IAsyncDisposable
@@ -240,6 +242,81 @@ public class SearchDatabaseTests : IAsyncDisposable
         await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "alice@example.com" })).IsEqualTo(1);
         await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "*@example.com" })).IsEqualTo(2);
         await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "alice" })).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Query_SenderWildcardKeepsNewestFirstOrderAndCombinesWithOtherFilters()
+    {
+        var database = await OpenAsync();
+        await database.UpsertAsync(
+        [
+            Sample.Document("/mail/1.eml", from: "a@mail.claude.ai", body: "kafka", dateSentUnix: 100),
+            Sample.Document("/mail/2.eml", from: "b@example.com", body: "kafka", dateSentUnix: 200),
+            Sample.Document("/mail/3.eml", from: "C@Claude.ai", body: "other", dateSentUnix: 300),
+            Sample.Document("/mail/4.eml", from: null, body: "kafka", dateSentUnix: 400),
+            Sample.Document("/mail/5.eml", from: "d@claude.ai", account: "home", dateSentUnix: 500)
+        ]);
+
+        var all = await database.QueryAsync(new SearchQuery { FromAddress = "*claude*" });
+        var second = await database.QueryAsync(new SearchQuery { FromAddress = "*claude*", Skip = 1, Take = 1 });
+
+        await Assert.That(string.Join(',', all.Select(email => email.FilePath)))
+            .IsEqualTo("/mail/5.eml,/mail/3.eml,/mail/1.eml");
+        await Assert.That(second.Single().FilePath).IsEqualTo("/mail/3.eml");
+        await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "*claude*", Account = "work" })).IsEqualTo(2);
+        await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "*claude*", ContentTerms = "kafka" })).IsEqualTo(1);
+        await Assert.That(await database.CountAsync(
+            new SearchQuery { FromAddress = "*claude*", DateFrom = DateTimeOffset.FromUnixTimeSeconds(250) })).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Query_SenderWildcardIsMatchedInTheCoveringIndexWithoutSorting()
+    {
+        await OpenAsync();
+        var statement = SearchSql.Select(new SearchQuery { FromAddress = "*claude*" });
+
+        List<string> plan = [];
+        await using var connection = await SqliteDatabase.OpenAsync(DatabasePath, CancellationToken.None);
+        await using var command = connection.Prepare("EXPLAIN QUERY PLAN " + statement.Text, statement.Parameters);
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            plan.Add(reader.GetString(3));
+        }
+
+        await Assert.That(string.Join('\n', plan)).Contains("COVERING INDEX idx_emails_from");
+        await Assert.That(string.Join('\n', plan)).DoesNotContain("TEMP B-TREE");
+    }
+
+    [Test]
+    public async Task Query_TreatsSqlWildcardsAsLiteralText()
+    {
+        var database = await OpenAsync();
+        await database.UpsertAsync(
+        [
+            Sample.Document("/mail/1.eml", from: "john_doe@example.com", subject: "50% off", to: "[\"first_last@example.com\"]"),
+            Sample.Document("/mail/2.eml", from: "johnXdoe@example.com", subject: "50 days off", to: "[\"firstXlast@example.com\"]")
+        ]);
+
+        await Assert.That(await database.CountAsync(new SearchQuery { FromAddress = "john_doe*" })).IsEqualTo(1);
+        await Assert.That(await database.CountAsync(new SearchQuery { Subject = "50% off" })).IsEqualTo(1);
+        await Assert.That(await database.CountAsync(new SearchQuery { ToAddress = "first_last" })).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("me+shop@example.com")]
+    [Arguments("o'neil@example.com")]
+    [Arguments("jürgen@example.com")]
+    public async Task Query_FindsRecipientsWhoseAddressIsEscapedInStorage(string address)
+    {
+        var database = await OpenAsync();
+        await database.UpsertAsync(
+        [
+            Sample.Document("/mail/1.eml", to: EmailDocument.ToJsonArray([address])),
+            Sample.Document("/mail/2.eml", to: EmailDocument.ToJsonArray(["someone@example.com"]))
+        ]);
+
+        await Assert.That(await database.CountAsync(new SearchQuery { ToAddress = address })).IsEqualTo(1);
     }
 
     [Test]

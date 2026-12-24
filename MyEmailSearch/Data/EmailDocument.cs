@@ -55,4 +55,6 @@ public sealed class EmailDocument
         var list = items.OfType<string>().ToList();
         return list.Count > 0 ? JsonSerializer.Serialize(list, EmailDocumentJsonContext.Default.ListString) : "";
     }
+
+    public static string ToJsonFragment(string value) => ToJsonArray([value])[2..^2];
 }

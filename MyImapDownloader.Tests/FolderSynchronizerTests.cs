@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 
 using MyImapDownloader.Archive;
+using MyImapDownloader.Imap;
 using MyImapDownloader.Sync;
 
 namespace MyImapDownloader.Tests;
@@ -172,5 +173,49 @@ public class FolderSynchronizerTests : IAsyncDisposable
         await Assert.That(_inbox.Searches[0].DeliveredAfter).IsEqualTo(new DateTime(2024, 1, 1));
         await Assert.That(ArchivedCount()).IsEqualTo(2);
         await Assert.That(await CursorAsync()).IsEqualTo(1L);
+    }
+
+    [Test]
+    public async Task SyncAsync_MissingEnvelopeHoldsCursorAndIsRetriedNextRun()
+    {
+        _inbox.Add(1, "one@example.com").Add(2, "two@example.com").Add(3, "three@example.com");
+        _inbox.MissingEnvelopes.Add(2);
+        var synchronizer = await CreateAsync();
+
+        await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+        var heldCursor = await CursorAsync();
+        var archivedAfterFirstRun = ArchivedCount();
+
+        _inbox.MissingEnvelopes.Clear();
+        await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+
+        await Assert.That(heldCursor).IsEqualTo(1L);
+        await Assert.That(archivedAfterFirstRun).IsEqualTo(2);
+        await Assert.That(ArchivedCount()).IsEqualTo(3);
+        await Assert.That(await CursorAsync()).IsEqualTo(3L);
+    }
+
+    [Test]
+    public async Task SyncAsync_UnsolicitedEnvelopesNeverMoveCursorPastUnprocessedMessages()
+    {
+        for (uint uid = 1; uid <= 100; uid++)
+        {
+            _inbox.Add(uid, $"message{uid}@example.com");
+        }
+
+        _inbox.UnsolicitedEnvelopes.Add(new RemoteMessage(0, null, null, null));
+        _inbox.UnsolicitedEnvelopes.Add(new RemoteMessage(99, null, null, null));
+        _inbox.ReadFailures[51] = new IOException("Connection reset");
+        var synchronizer = await CreateAsync();
+
+        var act = async () => await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+        await Assert.ThrowsAsync<IOException>(act);
+        var cursorAfterLostConnection = await CursorAsync();
+
+        await synchronizer.SyncAsync(_inbox, Options(), CancellationToken.None);
+
+        await Assert.That(cursorAfterLostConnection).IsEqualTo(50L);
+        await Assert.That(ArchivedCount()).IsEqualTo(100);
+        await Assert.That(await CursorAsync()).IsEqualTo(100L);
     }
 }

@@ -67,6 +67,10 @@ public sealed class FakeFolder(string fullName, uint uidValidity = 1) : IRemoteF
 
     public Dictionary<uint, Exception> ReadFailures { get; } = [];
 
+    public HashSet<uint> MissingEnvelopes { get; } = [];
+
+    public List<RemoteMessage> UnsolicitedEnvelopes { get; } = [];
+
     public List<MessageWindow> Searches { get; } = [];
 
     public List<uint> Reads { get; } = [];
@@ -92,8 +96,9 @@ public sealed class FakeFolder(string fullName, uint uidValidity = 1) : IRemoteF
 
     public Task<IReadOnlyList<RemoteMessage>> DescribeAsync(IReadOnlyList<uint> uids, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<RemoteMessage>>(uids
-            .Where(Messages.ContainsKey)
+            .Where(uid => Messages.ContainsKey(uid) && !MissingEnvelopes.Contains(uid))
             .Select(uid => new RemoteMessage(uid, Messages[uid].MessageId, Messages[uid].Subject, InternalDate))
+            .Concat(UnsolicitedEnvelopes)
             .ToList());
 
     public Task<Stream> ReadAsync(uint uid, CancellationToken ct)

@@ -82,4 +82,21 @@ public class SearchEngineTests : IAsyncDisposable
         await Assert.That(results.Results[0].Snippet).IsEqualTo("preview text");
         await Assert.That(results.Results[0].MatchedTerms.Count).IsEqualTo(0);
     }
+
+    [Test]
+    [Arguments(2, 0, 2)]
+    [Arguments(5, 0, 5)]
+    [Arguments(10, 0, 5)]
+    [Arguments(2, 4, 1)]
+    [Arguments(2, 9, 0)]
+    public async Task SearchAsync_TotalIsExactForEveryPage(int limit, int offset, int expectedOnPage)
+    {
+        var engine = await CreateAsync(
+            Enumerable.Range(1, 5).Select(i => Sample.Document($"/mail/{i}.eml", dateSentUnix: i)).ToArray());
+
+        var results = await engine.SearchAsync("account:work", limit, offset);
+
+        await Assert.That(results.Results.Count).IsEqualTo(expectedOnPage);
+        await Assert.That(results.TotalCount).IsEqualTo(5);
+    }
 }

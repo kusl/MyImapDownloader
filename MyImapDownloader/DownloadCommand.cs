@@ -26,11 +26,11 @@ public static class DownloadCommand
         };
         var startDate = new Option<DateTime?>("--start-date")
         {
-            Description = "Download emails from this date (yyyy-MM-dd)"
+            Description = "Download emails delivered on or after this date (yyyy-MM-dd)"
         };
         var endDate = new Option<DateTime?>("--end-date")
         {
-            Description = "Download emails until this date (yyyy-MM-dd)"
+            Description = "Download emails delivered before this date (yyyy-MM-dd)"
         };
         var allFolders = new Option<bool>("--all-folders", "-a")
         {
@@ -56,8 +56,9 @@ public static class DownloadCommand
             }
         });
 
-        command.SetAction((parseResult, ct) => run(
-            new DownloadOptions
+        command.SetAction(async (parseResult, ct) =>
+        {
+            var options = new DownloadOptions
             {
                 Server = parseResult.GetRequiredValue(server),
                 Username = parseResult.GetRequiredValue(username),
@@ -68,8 +69,16 @@ public static class DownloadCommand
                 EndDate = parseResult.GetValue(endDate),
                 AllFolders = parseResult.GetValue(allFolders),
                 Verbose = parseResult.GetValue(verbose)
-            },
-            ct));
+            };
+
+            if (options.Validate() is { } problem)
+            {
+                parseResult.InvocationConfiguration.Error.WriteLine($"Error: {problem}");
+                return 1;
+            }
+
+            return await run(options, ct);
+        });
 
         return command;
     }

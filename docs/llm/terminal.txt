@@ -312,4 +312,4 @@ The given project `MyImapDownloader` has no updates given the current sources.
 real	0m2.022s
 user	0m1.827s
 sys	0m0.353s
-kushal@fedora:~/src/dotnet/MyImapDownloader$ 
+kushal@fedora:~/src/dotnet/MyImapDownloader$ cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;

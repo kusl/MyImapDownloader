@@ -25,7 +25,7 @@ public static class IndexCommand
             output.WriteLine();
 
             await using var context = await SearchContext.OpenAsync(settings, ct);
-            var progress = new ConsoleProgress(output);
+            var progress = new ConsoleProgress(output, Console.IsOutputRedirected);
             var result = rebuild
                 ? await context.Indexer.RebuildAsync(settings.ArchivePath, includeContent, progress, ct)
                 : await context.Indexer.IndexAsync(settings.ArchivePath, includeContent, progress, ct);

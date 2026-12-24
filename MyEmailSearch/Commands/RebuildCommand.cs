@@ -33,7 +33,10 @@ public static class RebuildCommand
 
             await using var context = await SearchContext.OpenAsync(settings, ct);
             var result = await context.Indexer.RebuildAsync(
-                settings.ArchivePath, parseResult.GetValue(content), new ConsoleProgress(output), ct);
+                settings.ArchivePath,
+                parseResult.GetValue(content),
+                new ConsoleProgress(output, Console.IsOutputRedirected),
+                ct);
 
             output.WriteLine();
             output.WriteLine();

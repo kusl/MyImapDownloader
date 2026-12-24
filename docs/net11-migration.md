@@ -25,12 +25,14 @@
 
 ## Platform
 
-- `net11.0`, C# 15. `global.json` pins `11.0.100-rc.3` with `rollForward: latestFeature`, so the local RC3 SDK and the GA SDK on CI both resolve.
+- `net11.0`, C# 15. `global.json` pins the GA SDK `11.0.100` with `rollForward: latestFeature`.
 - C# 15: `union StoreOutcome(Stored, Duplicate)`, collection expression arguments (`[with(capacity: ...)]`). C# 14: extension blocks.
 - `Activity.AddException`, `Convert.ToHexStringLower`, `System.Threading.Lock`, `TimeProvider`, the built-in `System.Runtime` meter.
 - Runtime async is still a preview opt-in in .NET 11 and is not enabled.
 
 ## Packages
+
+Versions at the time of the rewrite. `Directory.Packages.props` holds the current ones.
 
 | Package | Change |
 |---|---|

@@ -91,8 +91,13 @@ jobs:
             echo ""
             echo "Self-contained build. No .NET runtime installation is required on the target machine."
           } > release-notes.md
+
+          current="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+          newest="$(printf '%s\n' "${current#rolling-build-}" "$REL_VERSION" | sort -V | tail -n 1)"
+          if [[ "$newest" == "$REL_VERSION" ]]; then latest=true; else latest=false; fi
+
           gh release create "rolling-build-$REL_VERSION" ./*.zip \
             --title "Rolling Release: $REL_VERSION" \
             --notes-file release-notes.md \
             --target "$GITHUB_SHA" \
-            --latest
+            --latest="$latest"

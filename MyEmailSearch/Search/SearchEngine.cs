@@ -24,7 +24,9 @@ public sealed class SearchEngine(SearchDatabase database, ILogger<SearchEngine> 
         logger.LogDebug("Executing search: {Query}", query);
 
         var emails = await database.QueryAsync(query, ct);
-        var totalCount = await database.CountAsync(query, ct);
+        var totalCount = query.Skip == 0 && emails.Count < query.Take
+            ? emails.Count
+            : await database.CountAsync(query, ct);
 
         IReadOnlyList<string> terms = query.ContentTerms?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
         var results = emails

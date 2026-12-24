@@ -34,7 +34,11 @@ public static partial class ArchiveNaming
         return builder.ToString().TrimEnd('.', ' ');
     }
 
-    public static string FolderDirectory(string folderName) => Sanitize(folderName, MaxFolderLength);
+    public static string FolderDirectory(string folderName)
+    {
+        var name = Sanitize(folderName, MaxFolderLength);
+        return name is "." or ".." ? name.Replace('.', '_') : name;
+    }
 
     public static string FileName(DateTimeOffset internalDate, string safeFileId, string hostName) =>
         $"{internalDate.ToUnixTimeSeconds()}.{safeFileId}.{Sanitize(hostName, MaxHostLength)}.eml";

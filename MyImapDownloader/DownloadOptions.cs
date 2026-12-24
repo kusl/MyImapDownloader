@@ -13,4 +13,12 @@ public sealed record DownloadOptions
     public bool Verbose { get; init; }
 
     public bool HasDateWindow => StartDate is not null || EndDate is not null;
+
+    public string? Validate() => this switch
+    {
+        { Port: < 1 or > 65535 } => "--port must be between 1 and 65535",
+        { StartDate: { } start, EndDate: { } end } when end.Date <= start.Date =>
+            "--end-date must be later than --start-date",
+        _ => null
+    };
 }

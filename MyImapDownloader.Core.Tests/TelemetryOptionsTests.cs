@@ -43,4 +43,23 @@ public class TelemetryOptionsTests
         await Assert.That(options.EnableMetrics).IsFalse();
         await Assert.That(options.FlushIntervalSeconds).IsEqualTo(9);
     }
+
+    [Test]
+    [Arguments(0, 1000, 1024L * 1024L)]
+    [Arguments(-5, 1000, 1024L * 1024L)]
+    [Arguments(7, 7000, 7L * 1024L * 1024L)]
+    [Arguments(int.MaxValue, int.MaxValue, int.MaxValue * 1024L * 1024L)]
+    public async Task DerivedLimits_StayWithinTheRangeTheExportersAccept(int value, int milliseconds, long bytes)
+    {
+        var options = new TelemetryOptions
+        {
+            FlushIntervalSeconds = value,
+            MetricsExportIntervalSeconds = value,
+            MaxFileSizeMB = value
+        };
+
+        await Assert.That(options.FlushIntervalMilliseconds).IsEqualTo(milliseconds);
+        await Assert.That(options.MetricsExportIntervalMilliseconds).IsEqualTo(milliseconds);
+        await Assert.That(options.MaxFileSizeBytes).IsEqualTo(bytes);
+    }
 }

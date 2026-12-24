@@ -55,4 +55,17 @@ public class SnippetGeneratorTests
         await Assert.That(snippet).IsNotNull();
         await Assert.That(snippet!.StartsWith("word word")).IsTrue();
     }
+
+    [Test]
+    [Arguments("kaf*")]
+    [Arguments("kafka *")]
+    public async Task Generate_CentersOnPrefixTerms(string terms)
+    {
+        var body = string.Join(' ', Enumerable.Repeat("filler", 60)) + " kafka outage " +
+            string.Join(' ', Enumerable.Repeat("trailer", 60));
+
+        var snippet = SnippetGenerator.Generate(body, terms) ?? "";
+
+        await Assert.That(snippet).Contains("kafka outage");
+    }
 }

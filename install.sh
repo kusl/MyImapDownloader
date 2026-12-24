@@ -1,140 +1,107 @@
 #!/bin/bash
-set -e 
+set -euo pipefail
 
-# --- Configuration ---
 GITHUB_REPO="kusl/MyImapDownloader"
 TOOLS=("MyEmailSearch" "MyImapDownloader")
 INSTALL_BASE="/opt"
+BIN_DIR="/usr/local/bin"
+CONFIG_FILE="appsettings.json"
 
-# --- Helper Functions ---
-function check_deps() {
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+
+fail() {
+    echo "❌ Error: $1" >&2
+    exit 1
+}
+
+check_deps() {
     echo "--> Checking for dependencies..."
-    local deps=("curl" "jq" "unzip")
-    for dep in "${deps[@]}"; do
-        if ! command -v "$dep" &> /dev/null; then
-            echo "Error: $dep is required. Install it with your package manager."
-            exit 1
-        fi
+    local dep
+    for dep in curl jq unzip sha256sum; do
+        command -v "$dep" > /dev/null || fail "$dep is required. Install it with your package manager."
     done
 }
 
-function get_installed_version() {
-    local TOOL_DIR=$1
-    if [ -f "$TOOL_DIR/.version" ]; then
-        cat "$TOOL_DIR/.version"
-    else
-        echo "0.0.0"
-    fi
-}
+install_tool() {
+    local tool="$1"
+    local release_json="$2"
+    local latest_version="$3"
 
-function install_tool() {
-    local TOOL_NAME=$1
-    local RELEASE_JSON=$2
-    local LATEST_VERSION=$3
-    
-    local INSTALL_DIR="$INSTALL_BASE/${TOOL_NAME,,}"
-    local SYMLINK_NAME="${TOOL_NAME,,}"
-    local CONFIG_FILE="appsettings.json"
-    local CURRENT_VERSION=$(get_installed_version "$INSTALL_DIR")
+    local name="${tool,,}"
+    local install_dir="$INSTALL_BASE/$name"
+    local stage="$WORK_DIR/$name"
+    local current_version="0.0.0"
+    if [[ -f "$install_dir/.version" ]]; then
+        current_version="$(< "$install_dir/.version")"
+    fi
 
     echo "=========================================="
-    echo "Processing: $TOOL_NAME"
-    echo "Installed:  $CURRENT_VERSION"
-    echo "Latest:     $LATEST_VERSION"
+    echo "Processing: $tool"
+    echo "Installed:  $current_version"
+    echo "Latest:     $latest_version"
     echo "=========================================="
 
-    if [ "$CURRENT_VERSION" == "$LATEST_VERSION" ]; then
-        echo "✅ $TOOL_NAME is already up to date."
-        return 0
+    if [[ "$current_version" == "$latest_version" ]]; then
+        echo "✅ $tool is already up to date."
+        return
     fi
 
-    # 1. Identify URL (Fixed logic for versioned filenames)
-    local DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r ".assets[] | select(.name | contains(\"$TOOL_NAME\") and contains(\"linux-x64\") and contains(\".zip\")) | .browser_download_url")
+    local asset
+    asset="$(jq -c --arg prefix "$tool-linux-x64-" \
+        'first(.assets[] | select(.name | startswith($prefix) and endswith(".zip")))' <<< "$release_json")"
+    [[ -n "$asset" ]] || fail "Could not find a linux-x64 asset for $tool in this release."
 
-    if [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" == "null" ]; then
-        echo "❌ Error: Could not find a linux-x64 asset for $TOOL_NAME in this release."
-        return 1
-    fi
+    local url digest
+    url="$(jq -r '.browser_download_url' <<< "$asset")"
+    digest="$(jq -r '.digest // empty' <<< "$asset")"
 
-    echo "--> Found asset: $DOWNLOAD_URL"
+    echo "--> Downloading $url"
+    mkdir -p "$stage"
+    curl -fL --retry 3 --progress-bar -o "$stage/download.zip" "$url"
 
-    # 2. Setup Temp
-    local TEMP_DIR=$(mktemp -d)
-    local ZIP_FILE="$TEMP_DIR/download.zip"
-
-    # 3. Download & Extract
-    echo "--> Downloading..."
-    curl -L -o "$ZIP_FILE" "$DOWNLOAD_URL" --progress-bar
-    unzip -q "$ZIP_FILE" -d "$TEMP_DIR/extract"
-
-    # 4. Handle Config Preservation
-    if [ ! -d "$INSTALL_DIR" ]; then sudo mkdir -p "$INSTALL_DIR"; fi
-    if [ -f "$INSTALL_DIR/$CONFIG_FILE" ]; then
-        echo "--> Backing up existing config..."
-        cp "$INSTALL_DIR/$CONFIG_FILE" "$TEMP_DIR/appsettings.backup"
-    fi
-
-    # 5. Install Binary
-    echo "--> Deploying binary..."
-    local BINARY_SOURCE=$(find "$TEMP_DIR/extract" -type f -name "$TOOL_NAME" | head -n 1)
-    
-    if [ -z "$BINARY_SOURCE" ]; then
-        echo "❌ Error: Binary $TOOL_NAME not found in zip."
-        return 1
-    fi
-
-    # Remove old binary specifically to avoid 'text file busy' errors
-    if [ -f "$INSTALL_DIR/$TOOL_NAME" ]; then
-        sudo rm "$INSTALL_DIR/$TOOL_NAME"
-    fi
-
-    sudo cp "$BINARY_SOURCE" "$INSTALL_DIR/$TOOL_NAME"
-    sudo chmod +x "$INSTALL_DIR/$TOOL_NAME"
-
-    # Restore config or copy new default
-    if [ -f "$TEMP_DIR/appsettings.backup" ]; then
-        sudo cp "$TEMP_DIR/appsettings.backup" "$INSTALL_DIR/$CONFIG_FILE"
+    if [[ "$digest" == sha256:* ]]; then
+        echo "--> Verifying SHA-256 digest..."
+        sha256sum --check --quiet <<< "${digest#sha256:}  $stage/download.zip" \
+            || fail "The download of $tool does not match its published digest."
     else
-        local NEW_CONFIG=$(find "$TEMP_DIR/extract" -type f -name "$CONFIG_FILE" | head -n 1)
-        [ -f "$NEW_CONFIG" ] && sudo cp "$NEW_CONFIG" "$INSTALL_DIR/$CONFIG_FILE"
+        echo "--> This release publishes no digest; skipping verification."
     fi
-    [ -f "$INSTALL_DIR/$CONFIG_FILE" ] && sudo chmod 644 "$INSTALL_DIR/$CONFIG_FILE"
 
-    # 6. Finalize: Create Wrapper Script (The Fix)
-    echo "--> Creating wrapper script in /usr/local/bin/$SYMLINK_NAME"
-    
-    # We use a temp file to build the wrapper content, then sudo move it
-    local WRAPPER_TMP="$TEMP_DIR/wrapper.sh"
-    
-    cat <<EOF > "$WRAPPER_TMP"
+    unzip -q "$stage/download.zip" -d "$stage/extract"
+    [[ -f "$stage/extract/$tool" ]] || fail "Binary $tool not found in zip."
+
+    echo "--> Deploying to $install_dir..."
+    sudo mkdir -p "$install_dir"
+    sudo install -m 755 "$stage/extract/$tool" "$install_dir/$tool.new"
+    sudo mv -f "$install_dir/$tool.new" "$install_dir/$tool"
+
+    if [[ -f "$install_dir/$CONFIG_FILE" ]]; then
+        echo "--> Keeping existing $CONFIG_FILE"
+    elif [[ -f "$stage/extract/$CONFIG_FILE" ]]; then
+        sudo install -m 644 "$stage/extract/$CONFIG_FILE" "$install_dir/$CONFIG_FILE"
+    fi
+
+    echo "--> Creating wrapper script in $BIN_DIR/$name"
+    cat > "$stage/wrapper.sh" << WRAPPER
 #!/bin/bash
-# Wrapper for $TOOL_NAME to ensure native dependencies load correctly
-export DOTNET_BUNDLE_EXTRACT_BASE_DIR="\${HOME}/.cache/${TOOL_NAME,,}_bundle"
-exec "$INSTALL_DIR/$TOOL_NAME" "\$@"
-EOF
+export DOTNET_BUNDLE_EXTRACT_BASE_DIR="\${HOME}/.cache/${name}_bundle"
+exec "$install_dir/$tool" "\$@"
+WRAPPER
+    sudo install -m 755 "$stage/wrapper.sh" "$BIN_DIR/$name"
 
-    # Install the wrapper
-    sudo mv "$WRAPPER_TMP" "/usr/local/bin/$SYMLINK_NAME"
-    sudo chmod +x "/usr/local/bin/$SYMLINK_NAME"
-    
-    # Save version
-    echo "$LATEST_VERSION" | sudo tee "$INSTALL_DIR/.version" > /dev/null
-
-    rm -rf "$TEMP_DIR"
-    echo "✅ Successfully updated $TOOL_NAME"
+    echo "$latest_version" | sudo tee "$install_dir/.version" > /dev/null
+    echo "✅ Successfully updated $tool"
 }
 
-# --- Main ---
 check_deps
 
 echo "--> Fetching release info for $GITHUB_REPO..."
-RELEASE_JSON=$(curl -s "https://api.github.com/repos/$GITHUB_REPO/releases/latest")
-LATEST_VERSION=$(echo "$RELEASE_JSON" | jq -r .tag_name | sed 's/rolling-build-//')
-
-if [ -z "$LATEST_VERSION" ] || [ "$LATEST_VERSION" == "null" ]; then
-    echo "❌ Error: Could not determine latest version."
-    exit 1
-fi
+RELEASE_JSON="$(curl -fsSL --retry 3 "https://api.github.com/repos/$GITHUB_REPO/releases/latest")" \
+    || fail "Could not fetch release info."
+LATEST_TAG="$(jq -r '.tag_name // empty' <<< "$RELEASE_JSON")"
+LATEST_VERSION="${LATEST_TAG#rolling-build-}"
+[[ -n "$LATEST_VERSION" ]] || fail "Could not determine latest version."
 
 for tool in "${TOOLS[@]}"; do
     install_tool "$tool" "$RELEASE_JSON" "$LATEST_VERSION"

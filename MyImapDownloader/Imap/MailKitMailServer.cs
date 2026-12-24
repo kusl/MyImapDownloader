@@ -106,6 +106,11 @@ public sealed class MailKitMailServer(DownloadOptions options, ILogger<MailKitMa
 
         public async Task<IReadOnlyList<uint>> FindAsync(MessageWindow window, CancellationToken ct)
         {
+            if (window.AfterUid == uint.MaxValue)
+            {
+                return [];
+            }
+
             var query = window.AfterUid > 0
                 ? SearchQuery.Uids(new UniqueIdRange(new UniqueId(window.AfterUid + 1), UniqueId.MaxValue))
                 : SearchQuery.All;

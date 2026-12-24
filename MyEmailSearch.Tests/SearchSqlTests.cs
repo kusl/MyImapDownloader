@@ -50,7 +50,19 @@ public class SearchSqlTests
     {
         var statement = SearchSql.Count(new SearchQuery { Subject = "report" });
 
-        await Assert.That(statement.Text).IsEqualTo("SELECT COUNT(*) FROM emails WHERE emails.subject LIKE @subject;");
+        await Assert.That(statement.Text)
+            .IsEqualTo(@"SELECT COUNT(*) FROM emails WHERE emails.subject LIKE @subject ESCAPE '\';");
         await Assert.That(statement.Parameters.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("*a_b*", @"%a\_b%")]
+    [Arguments("100%*", @"100\%%")]
+    [Arguments(@"*back\slash", @"%back\\slash")]
+    public async Task SenderWildcard_IsOnlyTheAsterisk(string sender, string expected)
+    {
+        var statement = SearchSql.Count(new SearchQuery { FromAddress = sender });
+
+        await Assert.That(statement.Parameters[0].Value as string).IsEqualTo(expected);
     }
 }

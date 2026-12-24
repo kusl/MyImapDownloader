@@ -92,4 +92,13 @@ public class ArchiveNamingTests
         await Assert.That(await ArchiveNaming.HashFileAsync(path, CancellationToken.None))
             .IsEqualTo(ArchiveNaming.Hash("abc"));
     }
+
+    [Test]
+    [Arguments(".", "_")]
+    [Arguments("..", "__")]
+    [Arguments("../", "__")]
+    public async Task FolderDirectory_NeverNamesTheArchiveRootOrItsParent(string folder, string expected)
+    {
+        await Assert.That(ArchiveNaming.FolderDirectory(folder)).IsEqualTo(expected);
+    }
 }

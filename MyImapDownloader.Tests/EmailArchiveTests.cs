@@ -131,6 +131,38 @@ public class EmailArchiveTests : IDisposable
     }
 
     [Test]
+    public async Task StoreAsync_EmptyMessageIdHeaders_AreToldApartByContent()
+    {
+        var first = Eml.Create("", body: "First");
+        var second = Eml.Create("", body: "Second");
+        await using var archive = await OpenAsync();
+
+        var stored = await StoreAsync(archive, first, messageId: null);
+        var alsoStored = await StoreAsync(archive, second, messageId: null);
+        var again = await StoreAsync(archive, first, messageId: null);
+
+        await Assert.That(stored is Stored).IsTrue();
+        await Assert.That(alsoStored is Stored).IsTrue();
+        await Assert.That(again is Duplicate).IsTrue();
+        await Assert.That(Emails().Length).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task StoreAsync_FolderNamedLikeTheParentDirectory_StaysInsideTheArchive()
+    {
+        await using var archive = await OpenAsync();
+
+        await archive.StoreAsync(
+            new MemoryStream(Eml.Create("abc@example.com")),
+            "abc@example.com",
+            InternalDate,
+            "..",
+            CancellationToken.None);
+
+        await Assert.That(Directory.GetFiles(Path.Combine(_temp.Path, "__", "cur"), "*.eml").Length).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task StoreAsync_AfterIndexLoss_AdoptsExistingFileAndRestoresSidecar()
     {
         var content = Eml.Create("abc@example.com");

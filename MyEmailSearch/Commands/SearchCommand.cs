@@ -60,12 +60,10 @@ public static class SearchCommand
             {
                 if (parseResult.GetValue(interactive) && results.Results.Count > 0)
                 {
-                    Choose(results, input, output, error, open);
+                    return Choose(results, input, output, error, open);
                 }
-                else
-                {
-                    ResultFormatter.Write(output, results, parseResult.GetRequiredValue(format));
-                }
+
+                ResultFormatter.Write(output, results, parseResult.GetRequiredValue(format));
             }
             catch (IOException exception) when (settings.Verbose)
             {
@@ -86,7 +84,7 @@ public static class SearchCommand
         using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
 
-    private static void Choose(
+    private static int Choose(
         SearchResultSet results,
         TextReader input,
         TextWriter output,
@@ -101,7 +99,7 @@ public static class SearchCommand
         for (var i = 0; i < shown; i++)
         {
             var email = results.Results[i].Email;
-            var date = email.DateSent?.ToString("yyyy-MM-dd") ?? "Unknown";
+            var date = ResultFormatter.FormatDay(email.DateSent);
             var from = ResultFormatter.Truncate(email.FromAddress ?? "Unknown", 25);
             var subject = ResultFormatter.Truncate(email.Subject ?? "(no subject)", 45);
             output.WriteLine($"[{i + 1,2}] {date}  {from,-25}  {subject}");
@@ -119,30 +117,32 @@ public static class SearchCommand
         if (string.IsNullOrEmpty(answer) || answer.Equals("q", StringComparison.OrdinalIgnoreCase))
         {
             output.WriteLine("Cancelled.");
-            return;
+            return 0;
         }
 
         if (!int.TryParse(answer, out var selection) || selection < 1 || selection > shown)
         {
             error.WriteLine($"Invalid selection. Please enter a number between 1 and {shown}.");
-            return;
+            return 1;
         }
 
         var path = results.Results[selection - 1].Email.FilePath;
         if (!File.Exists(path))
         {
             error.WriteLine($"Error: Email file not found: {path}");
-            return;
+            return 1;
         }
 
         output.WriteLine($"Opening: {path}");
         try
         {
             open(path);
+            return 0;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             error.WriteLine($"Error opening file: {exception.Message}");
+            return 1;
         }
     }
 }
