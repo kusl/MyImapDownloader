@@ -218,3 +218,6 @@ so if tests are not successful for macOS maybe we don't build the bits for macOS
 or same for Windows 
 but we should still release bits for environments that sailed through? 
 how do real software engineering teams handle this? 
+even as I write this, the build 
+https://github.com/kusl/MyImapDownloader/actions/runs/51636982170
+is blocked on macos-latest... 
