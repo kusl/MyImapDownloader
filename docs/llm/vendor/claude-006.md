@@ -198,3 +198,23 @@ Do you want `to:` searches to be just as fast? In my test, one extra index cut t
 
 
 
+18
+54
+
+The problem is Github actions especially for us free loaders or free of cost users on a public repository is very finnicky 
+https://github.com/kusl/MyImapDownloader/actions/runs/51617179095/job/159543712609
+build and test failed on macos latest which caused `This job was cancelled`
+```
+The job was not acquired by Runner of type hosted even after multiple attempts
+Internal server error. Correlation ID: b30a5781-ee6b-418d-9a36-7b567c12d295
+Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+```
+ideally yes, we should not release when there is a defect 
+for example, iirc we had a defect with \r\n or something that would only show up when building on Windows 
+but the reality is right now if we keep it the way it is 
+new releases might not happen for days 
+because we `fail fast` 
+so if tests are not successful for macOS maybe we don't build the bits for macOS 
+or same for Windows 
+but we should still release bits for environments that sailed through? 
+how do real software engineering teams handle this? 
