@@ -1,31 +1,31 @@
 kushal@fedora:~/src/dotnet/MyImapDownloader$ cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
 
-real	0m6.939s
-user	0m11.685s
-sys	0m0.757s
+real	0m6.927s
+user	0m11.703s
+sys	0m0.713s
 
-real	0m3.309s
-user	0m1.660s
-sys	0m1.886s
+real	0m3.301s
+user	0m1.593s
+sys	0m1.975s
 Restore complete (0.2s)
-  MyImapDownloader.Core net11.0 succeeded (1.8s) → MyImapDownloader.Core/bin/Debug/net11.0/MyImapDownloader.Core.dll
+  MyImapDownloader.Core net11.0 succeeded (1.7s) → MyImapDownloader.Core/bin/Debug/net11.0/MyImapDownloader.Core.dll
   MyImapDownloader net11.0 succeeded (0.7s) → MyImapDownloader/bin/Debug/net11.0/MyImapDownloader.dll
   MyImapDownloader.Core.Tests net11.0 succeeded (0.8s) → MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll
-  MyEmailSearch net11.0 succeeded (0.9s) → MyEmailSearch/bin/Debug/net11.0/MyEmailSearch.dll
-  MyImapDownloader.Tests net11.0 succeeded (0.8s) → MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll
-  MyEmailSearch.Tests net11.0 succeeded (0.8s) → MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll
+  MyEmailSearch net11.0 succeeded (0.8s) → MyEmailSearch/bin/Debug/net11.0/MyEmailSearch.dll
+  MyImapDownloader.Tests net11.0 succeeded (0.7s) → MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll
+  MyEmailSearch.Tests net11.0 succeeded (0.7s) → MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll
 
-Build succeeded in 3.7s
+Build succeeded in 3.4s
 
-real	0m3.806s
-user	0m0.389s
-sys	0m0.056s
+real	0m3.521s
+user	0m0.391s
+sys	0m0.038s
 Running tests from MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64)
-Running tests from MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64)
 Running tests from MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64)
-MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (745ms)
-MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (792ms)
-MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (722ms)
+Running tests from MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64)
+MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (740ms)
+MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (771ms)
+MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (742ms)
 
   In process file artifacts produced:
     - TestResults/MyImapDownloader.Core.Tests-linux-net11.0-report.html
@@ -33,19 +33,19 @@ MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (n
     - TestResults/MyEmailSearch.Tests-linux-net11.0-report.html
 
 Test run summary: Passed!
-  MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (792ms)
-  MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (745ms)
-  MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (722ms)
+  MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (771ms)
+  MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (740ms)
+  MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (742ms)
 
   total: 230
   failed: 0
   succeeded: 230
   skipped: 0
-  duration: 1s 083ms
+  duration: 1s 096ms
 
-real	0m2.154s
-user	0m6.106s
-sys	0m0.948s
+real	0m2.158s
+user	0m6.107s
+sys	0m1.001s
 Restore complete (0.1s)
 
 Build succeeded in 0.2s
@@ -88,9 +88,9 @@ Project 'MyImapDownloader' has the following package references
    > System.CommandLine                                           3.0.1       3.0.1   
 
 
-real	0m1.577s
-user	0m1.227s
-sys	0m0.395s
+real	0m1.532s
+user	0m1.220s
+sys	0m0.374s
 Restore complete (0.1s)
 
 Build succeeded in 0.1s
@@ -105,7 +105,7 @@ The given project `MyEmailSearch` has no updates given the current sources.
 The given project `MyImapDownloader.Tests` has no updates given the current sources.
 The given project `MyImapDownloader` has no updates given the current sources.
 
-real	0m4.161s
-user	0m2.606s
-sys	0m0.372s
+real	0m4.039s
+user	0m2.551s
+sys	0m0.393s
 kushal@fedora:~/src/dotnet/MyImapDownloader$ 

@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-24T12:41:53-05:00
+  Generated at   : 2026-12-24T14:35:11-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,10 +17,10 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyImapDownloader
   Branch         : main
-  Commit (full)  : 9384b6cdec35fa83ddd527207bda67e9f5f32f02
-  Commit (short) : 9384b6c
-  Commit date    : 2026-12-24 10:41:54 -0500
-  Commit message : run scripts
+  Commit (full)  : 498aa25a4fb46ab539dfc2ff612e93518a5b10b9
+  Commit (short) : 498aa25
+  Commit date    : 2026-12-24 14:34:56 -0500
+  Commit message : add claude response
   Remote origin  : git@github.com:kusl/MyImapDownloader.git
   Files included : 100
   Excluded path  : docs/llm/
@@ -744,15 +744,15 @@ dotnet_diagnostic.IDE0001.severity = suggestion
   File name:             ci.yml
   Relative path:         .github/workflows/ci.yml
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/.github/workflows/ci.yml
-  Size:                  3.1 KiB (3172 bytes)
-  Last modified:         2026-12-24 09:21:15.000000000 -0500
+  Size:                  4.1 KiB (4157 bytes)
+  Last modified:         2026-12-24 14:33:59.439062867 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
   Inode:                 122835838
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               271a93920b0c4bec32cc69336eac5a41d0f0b63eec4dfaa3609f0bccc6cc829c
-  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
+  SHA-256:               817c2fd9cbac192ee3dc5807c43853ff4b04b5aa47de4ded71121608d7445ecd
+  Last git commit:       498aa25 2026-12-24 14:34:56 -0500 add claude response
 
 --- CONTENT ---
 name: Build and Test
@@ -771,14 +771,10 @@ env:
   DOTNET_NOLOGO: true
 
 jobs:
-  test:
-    name: ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
+  test-linux:
+    name: ubuntu-latest
+    runs-on: ubuntu-latest
+    steps: &test-steps
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
@@ -797,19 +793,31 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: test-results-${{ matrix.os }}
+          name: test-results-${{ runner.os }}
           path: '**/TestResults/**'
           if-no-files-found: ignore
           retention-days: 7
 
-  release:
-    name: Rolling Release
-    needs: test
+  test-windows:
+    name: windows-latest
+    runs-on: windows-latest
+    steps: *test-steps
+
+  test-macos:
+    name: macos-latest
+    runs-on: macos-latest
+    steps: *test-steps
+
+  release-linux:
+    name: Release Linux
+    needs: test-linux
     if: github.event_name == 'push' && contains(fromJSON('["refs/heads/main", "refs/heads/master", "refs/heads/develop"]'), github.ref)
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    steps:
+    env:
+      RUNTIMES: linux-x64
+    steps: &release-steps
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
@@ -820,10 +828,10 @@ jobs:
       - name: Publish self-contained binaries
         run: |
           set -euo pipefail
-          version="$(date -u +'%Y.%m.%d').${GITHUB_RUN_NUMBER}"
+          version="$(TZ=UTC git show -s --date=format-local:'%Y.%m.%d' --format=%cd HEAD).${GITHUB_RUN_NUMBER}"
           echo "REL_VERSION=$version" >> "$GITHUB_ENV"
 
-          for runtime in linux-x64 win-x64 osx-arm64 osx-x64; do
+          for runtime in $RUNTIMES; do
             for project in MyImapDownloader MyEmailSearch; do
               dotnet publish "$project/$project.csproj" -c Release -r "$runtime" \
                 --self-contained true \
@@ -835,11 +843,18 @@ jobs:
             done
           done
 
-      - name: Create release
+      - name: Create or extend release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          tag="rolling-build-$REL_VERSION"
+
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" ./*.zip --clobber
+            exit 0
+          fi
+
           {
             echo "### Automated Rolling Release"
             echo "- **Version:** \`$REL_VERSION\`"
@@ -847,17 +862,39 @@ jobs:
             echo "- **Build Date:** $(date -u +'%Y-%m-%d %H:%M:%S') UTC"
             echo ""
             echo "Self-contained build. No .NET runtime installation is required on the target machine."
+            echo ""
+            echo "Each platform is published only after its own tests pass. Windows and macOS binaries are added after the Linux ones; if one is missing, its tests failed or have not run yet."
           } > release-notes.md
 
           current="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
           newest="$(printf '%s\n' "${current#rolling-build-}" "$REL_VERSION" | sort -V | tail -n 1)"
           if [[ "$newest" == "$REL_VERSION" ]]; then latest=true; else latest=false; fi
 
-          gh release create "rolling-build-$REL_VERSION" ./*.zip \
+          gh release create "$tag" ./*.zip \
             --title "Rolling Release: $REL_VERSION" \
             --notes-file release-notes.md \
             --target "$GITHUB_SHA" \
             --latest="$latest"
+
+  release-windows:
+    name: Release Windows
+    needs: [release-linux, test-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RUNTIMES: win-x64
+    steps: *release-steps
+
+  release-macos:
+    name: Release macOS
+    needs: [release-linux, test-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RUNTIMES: osx-arm64 osx-x64
+    steps: *release-steps
 
 ################################################################################
 # FILE: .gitignore
@@ -10875,15 +10912,15 @@ public static class DownloaderTelemetry
   File name:             README.md
   Relative path:         README.md
   Absolute path:         /home/kushal/src/dotnet/MyImapDownloader/README.md
-  Size:                  11.8 KiB (12071 bytes)
-  Last modified:         2026-12-24 09:26:04.000000000 -0500
+  Size:                  12.2 KiB (12474 bytes)
+  Last modified:         2026-12-24 14:34:18.302415883 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
   Inode:                 122835889
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               972ad1e9d6316d808f89d1845cae52ee870e992be25ec254a30645ced66001ad
-  Last git commit:       f8b5d94 2026-12-24 10:41:14 -0500 add claude response
+  SHA-256:               1694a92953590d19ccad441771400c338210af19f34af1168caa9809d195462f
+  Last git commit:       498aa25 2026-12-24 14:34:56 -0500 add claude response
 
 --- CONTENT ---
 # MyImapDownloader
@@ -10924,6 +10961,14 @@ bash install.sh
 ```
 
 `install.sh` checks each download against the SHA-256 digest GitHub publishes for it, replaces the binary atomically and preserves an existing `appsettings.json`.
+
+### Releases
+
+Every push to `main` publishes a rolling release as soon as the Linux tests pass. Windows and macOS binaries are added to the same release once the tests on that platform pass. A release without them means those tests failed or have not run yet, for example because GitHub had no macOS runner available. To retry and complete the same release:
+
+```bash
+gh run rerun <run-id> --failed
+```
 
 ## MyImapDownloader
 
@@ -11407,9 +11452,9 @@ echo "**************************************************"
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 100
-  Total size     : 314.5 KiB (322042 bytes)
+  Total size     : 315.8 KiB (323430 bytes)
   Output file    : /home/kushal/src/dotnet/MyImapDownloader/docs/llm/dump.txt
-  Completed at   : 2026-12-24T12:41:56-05:00
+  Completed at   : 2026-12-24T14:35:14-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
