@@ -221,3 +221,182 @@ how do real software engineering teams handle this?
 even as I write this, the build 
 https://github.com/kusl/MyImapDownloader/actions/runs/51636982170
 is blocked on macos-latest... 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I'll look at your workflow files and those two runs first, then answer the policy question with a concrete fix.
+
+The cause is clear from the workflow. Before I write the fix, I'm checking the GitHub behaviour it would rely on, and how projects with formal platform policies handle this.
+
+Both the diagnosis and the GitHub semantics check out, so I'm writing the fix now.
+
+The second run has since got its Mac. I'll look at the first run the same way and test the new workflow's scripts.
+
+You can ship the platforms that passed without lowering your bar, because macOS never failed. I've attached a new `ci.yml` that does this, plus a matching README section.
+
+**What happened in the two runs**
+
+| Run | Linux | Windows | macOS |
+|---|---|---|---|
+| 51617179095 | passed in 28 s | passed in 72 s | cancelled after 15 minutes, 0 steps run |
+| 51636982170 | passed in 35 s | passed in 68 s | waited 10 minutes, then passed in 40 s |
+
+- **Your second run is unblocked:** it was publishing its release when I checked.
+- **It isn't only you:** one project lost 25 of 100 CI attempts to this in early December.
+- **`fail-fast` isn't the cause:** yours is already `false`. The blocker is `needs: test`, which waits for every platform to succeed.
+
+**How real teams handle it**
+
+They decide in advance which platforms can block a release:
+- **Python:** a broken Tier 1 or Tier 2 platform holds up the release, but a Tier 3 one doesn't.
+- **Rust:** Intel Macs get official binaries on a promise that they build, without tests always being run.
+
+They also treat "tests failed" and "no machine showed up" differently. The first is a defect, and the second just needs a retry.
+
+**What the new workflow does**
+- Linux releases as soon as its own tests pass. `install.sh` needs the Linux files in the latest release, so Linux always goes first.
+- Windows and macOS files join that same release when their own tests pass.
+- If macOS never gets a machine, the run still shows red, but the release is out. `gh run rerun <run-id> --failed` adds the Mac files later.
+- The version date now comes from the commit instead of the clock, so a retry the next day finds the same release.
+
+The workflow passes lint, and I simulated late and repeated jobs with stand-ins for `gh` and `dotnet`. It hasn't run on GitHub yet, so watch the first push. I read only the workflow, README, migration notes, `global.json` and `install.sh` from the dump, not the C# code.
+
+**Questions for you**
+1. Should a real Windows failure block Linux too? I assumed no, as you described. Your `\r\n` problem was fixed in a test, not the app, so blocking Linux would have gained nothing. To be stricter, set `needs: [test-linux, test-windows]` on `release-linux`; Windows machines arrived within seconds in both runs.
+2. Do you want to skip CI for pushes that only touch `docs/llm`? Your second run was one of those, and release `.95` has the same code as `.94`. Adding `paths-ignore: ['docs/llm/**']` under `push` would stop those pushes from waiting for a Mac. I left it out because it changes when you get releases.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+00
+55

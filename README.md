@@ -37,6 +37,14 @@ bash install.sh
 
 `install.sh` checks each download against the SHA-256 digest GitHub publishes for it, replaces the binary atomically and preserves an existing `appsettings.json`.
 
+### Releases
+
+Every push to `main` publishes a rolling release as soon as the Linux tests pass. Windows and macOS binaries are added to the same release once the tests on that platform pass. A release without them means those tests failed or have not run yet, for example because GitHub had no macOS runner available. To retry and complete the same release:
+
+```bash
+gh run rerun <run-id> --failed
+```
+
 ## MyImapDownloader
 
 ```bash

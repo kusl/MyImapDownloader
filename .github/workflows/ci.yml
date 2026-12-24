@@ -14,14 +14,10 @@ env:
   DOTNET_NOLOGO: true
 
 jobs:
-  test:
-    name: ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
+  test-linux:
+    name: ubuntu-latest
+    runs-on: ubuntu-latest
+    steps: &test-steps
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
@@ -40,19 +36,31 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: test-results-${{ matrix.os }}
+          name: test-results-${{ runner.os }}
           path: '**/TestResults/**'
           if-no-files-found: ignore
           retention-days: 7
 
-  release:
-    name: Rolling Release
-    needs: test
+  test-windows:
+    name: windows-latest
+    runs-on: windows-latest
+    steps: *test-steps
+
+  test-macos:
+    name: macos-latest
+    runs-on: macos-latest
+    steps: *test-steps
+
+  release-linux:
+    name: Release Linux
+    needs: test-linux
     if: github.event_name == 'push' && contains(fromJSON('["refs/heads/main", "refs/heads/master", "refs/heads/develop"]'), github.ref)
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    steps:
+    env:
+      RUNTIMES: linux-x64
+    steps: &release-steps
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
@@ -63,10 +71,10 @@ jobs:
       - name: Publish self-contained binaries
         run: |
           set -euo pipefail
-          version="$(date -u +'%Y.%m.%d').${GITHUB_RUN_NUMBER}"
+          version="$(TZ=UTC git show -s --date=format-local:'%Y.%m.%d' --format=%cd HEAD).${GITHUB_RUN_NUMBER}"
           echo "REL_VERSION=$version" >> "$GITHUB_ENV"
 
-          for runtime in linux-x64 win-x64 osx-arm64 osx-x64; do
+          for runtime in $RUNTIMES; do
             for project in MyImapDownloader MyEmailSearch; do
               dotnet publish "$project/$project.csproj" -c Release -r "$runtime" \
                 --self-contained true \
@@ -78,11 +86,18 @@ jobs:
             done
           done
 
-      - name: Create release
+      - name: Create or extend release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          tag="rolling-build-$REL_VERSION"
+
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" ./*.zip --clobber
+            exit 0
+          fi
+
           {
             echo "### Automated Rolling Release"
             echo "- **Version:** \`$REL_VERSION\`"
@@ -90,14 +105,36 @@ jobs:
             echo "- **Build Date:** $(date -u +'%Y-%m-%d %H:%M:%S') UTC"
             echo ""
             echo "Self-contained build. No .NET runtime installation is required on the target machine."
+            echo ""
+            echo "Each platform is published only after its own tests pass. Windows and macOS binaries are added after the Linux ones; if one is missing, its tests failed or have not run yet."
           } > release-notes.md
 
           current="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
           newest="$(printf '%s\n' "${current#rolling-build-}" "$REL_VERSION" | sort -V | tail -n 1)"
           if [[ "$newest" == "$REL_VERSION" ]]; then latest=true; else latest=false; fi
 
-          gh release create "rolling-build-$REL_VERSION" ./*.zip \
+          gh release create "$tag" ./*.zip \
             --title "Rolling Release: $REL_VERSION" \
             --notes-file release-notes.md \
             --target "$GITHUB_SHA" \
             --latest="$latest"
+
+  release-windows:
+    name: Release Windows
+    needs: [release-linux, test-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RUNTIMES: win-x64
+    steps: *release-steps
+
+  release-macos:
+    name: Release macOS
+    needs: [release-linux, test-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RUNTIMES: osx-arm64 osx-x64
+    steps: *release-steps
