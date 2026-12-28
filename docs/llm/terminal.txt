@@ -1,2 +1,202 @@
 cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
 
+kushal@fedora:~/src/bash$ cd ~/src/dotnet/MyImapDownloader/; time dotnet format; time bash export.sh > ~/src/dotnet/MyImapDownloader/docs/llm/output.txt; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
+
+Welcome to .NET 11.0!
+---------------------
+SDK Version: 11.0.101
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, run 'dotnet dev-certs https --trust'
+Learn about HTTPS: https://aka.ms/dotnet-https
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+Checking the state of installed workloads...
+Pack Microsoft.Android.Sdk.Linux version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Sdk.Linux version 37.2.65...
+Pack Microsoft.Android.Sdk.Linux version 36.1.135 is already installed.
+Writing workload pack installation record for Microsoft.Android.Sdk.Linux version 36.1.135...
+Pack Microsoft.Android.Ref.37 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Ref.37 version 37.2.65...
+Pack Microsoft.Android.Runtime.37.android version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.37.android version 37.2.65...
+Pack Microsoft.Android.Runtime.Mono.37.android-arm version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.Mono.37.android-arm version 37.2.65...
+Pack Microsoft.Android.Runtime.Mono.37.android-arm64 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.Mono.37.android-arm64 version 37.2.65...
+Pack Microsoft.Android.Runtime.Mono.37.android-x86 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.Mono.37.android-x86 version 37.2.65...
+Pack Microsoft.Android.Runtime.Mono.37.android-x64 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.Mono.37.android-x64 version 37.2.65...
+Pack Microsoft.Android.Runtime.CoreCLR.37.android-arm version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.CoreCLR.37.android-arm version 37.2.65...
+Pack Microsoft.Android.Runtime.CoreCLR.37.android-arm64 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.CoreCLR.37.android-arm64 version 37.2.65...
+Pack Microsoft.Android.Runtime.CoreCLR.37.android-x64 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.CoreCLR.37.android-x64 version 37.2.65...
+Pack Microsoft.Android.Runtime.NativeAOT.37.android-arm version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.NativeAOT.37.android-arm version 37.2.65...
+Pack Microsoft.Android.Runtime.NativeAOT.37.android-arm64 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.NativeAOT.37.android-arm64 version 37.2.65...
+Pack Microsoft.Android.Runtime.NativeAOT.37.android-x64 version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Runtime.NativeAOT.37.android-x64 version 37.2.65...
+Pack Microsoft.Android.Templates version 37.2.65 is already installed.
+Writing workload pack installation record for Microsoft.Android.Templates version 37.2.65...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-arm version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-arm version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-arm64 version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-arm64 version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-x64 version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-x64 version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-x86 version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-x86 version 10.0.16...
+Pack Microsoft.NET.Runtime.MonoAOTCompiler.Task version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NET.Runtime.MonoAOTCompiler.Task version 10.0.16...
+Pack Microsoft.NET.Runtime.MonoTargets.Sdk version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NET.Runtime.MonoTargets.Sdk version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x86 version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x86 version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x64 version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x64 version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm64 version 10.0.16 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm64 version 10.0.16...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-arm version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-arm version 11.0.1...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-arm64 version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-arm64 version 11.0.1...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-x64 version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-x64 version 11.0.1...
+Pack Microsoft.NETCore.App.Runtime.Mono.android-x86 version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.Mono.android-x86 version 11.0.1...
+Pack Microsoft.NET.Runtime.MonoAOTCompiler.Task version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NET.Runtime.MonoAOTCompiler.Task version 11.0.1...
+Pack Microsoft.NET.Runtime.MonoTargets.Sdk version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NET.Runtime.MonoTargets.Sdk version 11.0.1...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x86 version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x86 version 11.0.1...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x64 version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-x64 version 11.0.1...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm version 11.0.1...
+Pack Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm64 version 11.0.1 is already installed.
+Writing workload pack installation record for Microsoft.NETCore.App.Runtime.AOT.linux-x64.Cross.android-arm64 version 11.0.1...
+----------------
+
+real	0m7.739s
+user	0m11.769s
+sys	0m0.868s
+
+real	0m3.348s
+user	0m1.611s
+sys	0m1.983s
+Restore complete (0.2s)
+  MyImapDownloader.Core net11.0 succeeded (1.9s) → MyImapDownloader.Core/bin/Debug/net11.0/MyImapDownloader.Core.dll
+  MyImapDownloader net11.0 succeeded (0.9s) → MyImapDownloader/bin/Debug/net11.0/MyImapDownloader.dll
+  MyImapDownloader.Core.Tests net11.0 succeeded (0.9s) → MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll
+  MyEmailSearch net11.0 succeeded (1.0s) → MyEmailSearch/bin/Debug/net11.0/MyEmailSearch.dll
+  MyImapDownloader.Tests net11.0 succeeded (0.8s) → MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll
+  MyEmailSearch.Tests net11.0 succeeded (0.7s) → MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll
+
+Build succeeded in 3.8s
+
+real	0m3.984s
+user	0m0.987s
+sys	0m0.150s
+Running tests from MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64)
+Running tests from MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64)
+Running tests from MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64)
+MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (822ms)
+MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (868ms)
+MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (874ms)
+
+  In process file artifacts produced:
+    - TestResults/MyImapDownloader.Core.Tests-linux-net11.0-report.html
+    - TestResults/MyImapDownloader.Tests-linux-net11.0-report.html
+    - TestResults/MyEmailSearch.Tests-linux-net11.0-report.html
+
+Test run summary: Passed!
+  MyImapDownloader.Core.Tests/bin/Debug/net11.0/MyImapDownloader.Core.Tests.dll (net11.0|x64) passed [✓32/x0/↓0] (874ms)
+  MyImapDownloader.Tests/bin/Debug/net11.0/MyImapDownloader.Tests.dll (net11.0|x64) passed [✓85/x0/↓0] (868ms)
+  MyEmailSearch.Tests/bin/Debug/net11.0/MyEmailSearch.Tests.dll (net11.0|x64) passed [✓113/x0/↓0] (822ms)
+
+  total: 230
+  failed: 0
+  succeeded: 230
+  skipped: 0
+  duration: 1s 242ms
+
+real	0m2.355s
+user	0m6.717s
+sys	0m1.057s
+Restore complete (0.1s)
+
+Build succeeded in 0.2s
+Project 'MyImapDownloader.Core.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > TUnit                1.95.10     1.95.10 
+
+Project 'MyImapDownloader.Core' has the following package references
+   [net11.0]: 
+   Top-level Package                                Requested   Resolved
+   > Microsoft.Data.Sqlite                          11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration.Binder      11.0.1      11.0.1  
+   > Microsoft.Extensions.Logging.Console           11.0.1      11.0.1  
+   > OpenTelemetry                                  1.22.0      1.22.0  
+
+Project 'MyEmailSearch.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > TUnit                1.95.10     1.95.10 
+
+Project 'MyEmailSearch' has the following package references
+   [net11.0]: 
+   Top-level Package         Requested   Resolved
+   > MimeKit.Core            5.2.0       5.2.0   
+   > System.CommandLine      3.0.1       3.0.1   
+
+Project 'MyImapDownloader.Tests' has the following package references
+   [net11.0]: 
+   Top-level Package      Requested   Resolved
+   > TUnit                1.95.10     1.95.10 
+
+Project 'MyImapDownloader' has the following package references
+   [net11.0]: 
+   Top-level Package                                              Requested   Resolved
+   > MailKit                                                      5.2.0       5.2.0   
+   > Microsoft.Extensions.Configuration.EnvironmentVariables      11.0.1      11.0.1  
+   > Microsoft.Extensions.Configuration.Json                      11.0.1      11.0.1  
+   > Polly.Core                                                   8.9.1       8.9.1   
+   > System.CommandLine                                           3.0.1       3.0.1   
+
+
+real	0m1.783s
+user	0m1.374s
+sys	0m0.477s
+Restore complete (0.1s)
+
+Build succeeded in 0.2s
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+
+The given project `MyImapDownloader.Core.Tests` has no updates given the current sources.
+The given project `MyImapDownloader.Core` has no updates given the current sources.
+The given project `MyEmailSearch.Tests` has no updates given the current sources.
+The given project `MyEmailSearch` has no updates given the current sources.
+The given project `MyImapDownloader.Tests` has no updates given the current sources.
+The given project `MyImapDownloader` has no updates given the current sources.
+
+real	0m4.143s
+user	0m2.811s
+sys	0m0.416s
+kushal@fedora:~/src/dotnet/MyImapDownloader$ 
